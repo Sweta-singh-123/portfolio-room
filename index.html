@@ -166,15 +166,22 @@
   }
 
   // ---------- room shell: floor + two back walls
-  const wallMat = M('#eef0f3'), wall2Mat = M('#e4e7ec'), floorMat = M('#d8cbb8', { roughness: .9 });
+  const wallMat = M('#efe4d2'), wall2Mat = M('#e9dcc6');
+  const flCv = document.createElement('canvas'); flCv.width = 1024; flCv.height = 1024; const fc = flCv.getContext('2d');
+  for (let i = 0; i < 16; i++) { const h = 30 + (i * 37 % 9), l = 52 + (i * 53 % 11); fc.fillStyle = `hsl(${h},48%,${l}%)`; fc.fillRect(0, i * 64, 1024, 64);
+    for (let j = 0; j < 14; j++) { fc.fillStyle = `hsla(${h},40%,${l - 8 + (j * 7 % 9)}%,.35)`; fc.fillRect((j * 211 + i * 97) % 1024, i * 64 + 6 + (j * 13 % 40), 130 + j * 9, 3); }
+    fc.fillStyle = 'rgba(70,40,20,.5)'; fc.fillRect(0, i * 64, 1024, 2); fc.fillRect((i * 331) % 1024, i * 64, 2, 64); }
+  const floorTex = new THREE.CanvasTexture(flCv); floorTex.encoding = THREE.sRGBEncoding;
+  const floorMat = M('#ffffff', { roughness: .55, map: floorTex });
   const floor = box(8.6, .2, 8.6, floorMat, .3, -.1, .3); floor.castShadow = false;
   box(.25, 4.2, 8.6, wallMat, -4.125, 2.1, .3);                      // wall on x = -4
   box(8.6, 4.2, .25, wall2Mat, .3, 2.1, -4.125);                     // wall on z = -4
-  box(.12, .12, 8.6, M('#ffffff'), -3.94, .06, .3).castShadow = false;   // skirting
-  box(8.6, .12, .12, M('#ffffff'), .3, .06, -3.94).castShadow = false;
+  box(.12, .12, 8.6, M('#fbf5ea'), -3.94, .06, .3).castShadow = false;   // skirting
+  box(8.6, .12, .12, M('#fbf5ea'), .3, .06, -3.94).castShadow = false;
   // rug
-  const rug = box(3.4, .04, 2.4, M(ACC, { roughness: 1 }), 0.4, .02, -.5); rug.castShadow = false;
-  rug.material.color.offsetHSL(0, -.15, .28);
+  const rug = box(2.9, .04, 3.6, M('#c97f58', { roughness: 1 }), .1, .02, 1.7); rug.castShadow = false;
+  box(2.5, .045, 3.2, M('#efd9b4', { roughness: 1 }), .1, .025, 1.7).castShadow = false;
+  box(2.1, .05, 2.8, M('#6f9a86', { roughness: 1 }), .1, .03, 1.7).castShadow = false;
 
   // ---------- window with a live sky
   const skyCv = document.createElement('canvas'); skyCv.width = 512; skyCv.height = 320;
@@ -247,6 +254,52 @@
   // floor lamp + small plant in the corner
   cyl(.04, .04, 2.2, dark, -3.4, 1.1, 3.2); sph(.3, M('#ffffff', { emissive: '#ffe0b0', emissiveIntensity: .05 }), -3.4, 2.3, 3.2);
   cyl(.38, .3, .6, M('#ffffff'), -3.0, .3, -3.4); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28; const l = sph(.22, leaf, -3.0 + Math.cos(a) * .3, .95 + (i % 3) * .2, -3.4 + Math.sin(a) * .3); l.scale.set(1, 1.8, 1); }
+
+  // ---------- living area: sofa, coffee table, TV unit, plants, framed art, curtains
+  const sofaG = M('#1f6b55', { roughness: .9 }), sofaL = M('#2a7d65', { roughness: .9 }), oak = M('#b98757', { roughness: .6 });
+  const sofa = new THREE.Group(); sofa.position.set(2.15, 0, 1.7); sofa.rotation.y = -Math.PI / 2; scene.add(sofa);
+  box(2.5, .36, 1.05, sofaG, 0, .4, 0, sofa); box(2.5, .8, .28, sofaG, 0, .95, -.4, sofa);
+  box(.28, .62, 1.05, sofaG, -1.24, .62, 0, sofa); box(.28, .62, 1.05, sofaG, 1.24, .62, 0, sofa);
+  box(1.0, .2, .78, sofaL, -.5, .68, .1, sofa); box(1.0, .2, .78, sofaL, .5, .68, .1, sofa);
+  for (const x of [-1.1, 1.1]) for (const z of [-.4, .4]) cyl(.05, .035, .24, oak, x, .12, z, sofa, 8);
+  const pil1 = box(.5, .5, .16, M('#e08a3c'), -.85, .98, -.15, sofa); pil1.rotation.set(.2, .3, .1);
+  const pil2 = box(.45, .45, .16, M('#f2d9a8'), .85, .98, -.15, sofa); pil2.rotation.set(.2, -.3, -.1);
+  // coffee table with a glass top
+  const ct = new THREE.Group(); ct.position.set(.35, 0, 1.7); scene.add(ct);
+  box(.8, .05, 1.3, M('#cfe6e6', { transparent: true, opacity: .45, roughness: .1 }), 0, .55, 0, ct);
+  for (const x of [-.36, .36]) for (const z of [-.6, .6]) box(.04, .53, .04, dark, x, .27, z, ct);
+  box(.7, .04, 1.2, dark, 0, .3, 0, ct).castShadow = false;
+  cyl(.07, .06, .16, M('#e2574c'), -.1, .66, -.3, ct); cyl(.05, .05, .25, M('#3f9d68'), -.1, .78, -.3, ct, 8);
+  box(.28, .05, .2, M('#2f6df6'), .1, .6, .3, ct).rotation.y = .4; box(.26, .04, .18, M('#f2b84b'), .1, .65, .3, ct).rotation.y = .1;
+  cyl(.09, .08, .1, M('#ffffff'), .2, .62, -.2, ct);
+  // TV unit under the bookshelf
+  box(.6, .56, 2.4, M('#f3e8d3'), -3.7, .28, -.2); box(.58, .04, 2.42, oak, -3.7, .58, -.2);
+  box(.06, .95, 1.7, dark, -3.82, 1.08, -.2);
+  const tvCv = document.createElement('canvas'); tvCv.width = 320; tvCv.height = 180; const tc = tvCv.getContext('2d');
+  const tg = tc.createLinearGradient(0, 0, 0, 180); tg.addColorStop(0, '#3b3b8f'); tg.addColorStop(.6, '#e37b6b'); tg.addColorStop(1, '#f6b36a'); tc.fillStyle = tg; tc.fillRect(0, 0, 320, 180);
+  tc.fillStyle = '#fff3c9'; tc.beginPath(); tc.arc(220, 62, 26, 0, 7); tc.fill(); tc.fillStyle = '#2b2150';
+  tc.beginPath(); tc.moveTo(0, 180); tc.lineTo(0, 140); tc.lineTo(70, 110); tc.lineTo(130, 145); tc.lineTo(200, 100); tc.lineTo(320, 150); tc.lineTo(320, 180); tc.fill();
+  const tv = new THREE.Mesh(new THREE.PlaneGeometry(1.6, .86), new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(tvCv), { encoding: THREE.sRGBEncoding }) }));
+  tv.rotation.y = Math.PI / 2; tv.position.set(-3.785, 1.08, -.2); scene.add(tv);
+  box(.18, .06, .6, dark, -3.75, .63, -.2);
+  // big leafy plant + rounded pot next to the TV unit
+  const potM = M('#d9b48f'); cyl(.36, .28, .55, potM, -3.35, .28, 1.75);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; const l = sph(.3, leaf, -3.35 + Math.cos(a) * .35, .9 + (i % 3) * .28, 1.75 + Math.sin(a) * .35); l.scale.set(1.1, .15 + .1, .8); l.scale.set(1.2, .35, .9); l.rotation.set(.5 * Math.cos(a), a, .5 * Math.sin(a)); }
+  // plant by the sofa
+  cyl(.28, .22, .45, potM, 3.9, .23, 3.0); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28; const l = sph(.22, leaf, 3.9 + Math.cos(a) * .25, .75 + (i % 3) * .22, 3.0 + Math.sin(a) * .25); l.scale.set(1, 1.7, 1); }
+  // framed art on the back wall, left of the window
+  function artFrame(x, y, w, h, hue) {
+    const g = new THREE.Group(); g.position.set(x, y, -3.93); scene.add(g); box(w + .1, h + .1, .05, dark, 0, 0, 0, g);
+    const cv = document.createElement('canvas'); cv.width = 160; cv.height = Math.round(160 * h / w); const c = cv.getContext('2d');
+    const gr = c.createLinearGradient(0, 0, 0, cv.height); gr.addColorStop(0, `hsl(${hue},45%,35%)`); gr.addColorStop(1, '#f2b37b'); c.fillStyle = gr; c.fillRect(0, 0, 160, cv.height);
+    c.fillStyle = '#ffd9a0'; c.beginPath(); c.arc(100, cv.height * .38, 20, 0, 7); c.fill(); c.fillStyle = '#35294f'; c.beginPath(); c.moveTo(0, cv.height); c.lineTo(0, cv.height * .72); c.lineTo(60, cv.height * .55); c.lineTo(160, cv.height * .78); c.lineTo(160, cv.height); c.fill();
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(cv), { encoding: THREE.sRGBEncoding }) })); m.position.z = .03; g.add(m);
+  }
+  artFrame(-2.9, 2.9, .8, 1.0, 230); artFrame(-1.9, 3.2, .7, .9, 290); artFrame(-2.0, 2.2, .75, .6, 200);
+  // sheer curtains
+  const curM = M('#fbf3e4', { transparent: true, opacity: .55, roughness: 1 });
+  box(.4, 2.5, .06, curM, -.35, 2.6, -3.8).castShadow = false; box(.4, 2.5, .06, curM, 3.55, 2.6, -3.8).castShadow = false;
+  cyl(.03, .03, 4.2, dark, 1.6, 3.9, -3.8).rotation.z = Math.PI / 2;
 
   // ---------- the person at the desk: a young woman, formal red outfit (front is -z)
   const me = new THREE.Group(); me.position.set(1.2, 0, -1.7); scene.add(me);
@@ -345,7 +398,7 @@
   let petT = -99;
 
   // ---------- project props: shopping bags, a spinning 3D cube on a turntable
-  const bag = new THREE.Group(); bag.position.set(-1.9, 0, 1.6); scene.add(bag);
+  const bag = new THREE.Group(); bag.position.set(-1.2, 0, 3.6); scene.add(bag);
   box(.62, .75, .36, M('#f2b84b'), 0, .38, 0, bag); box(.5, .5, .3, M('#e2574c'), .5, .25, .25, bag);
   const handle = new THREE.Mesh(new THREE.TorusGeometry(.14, .02, 8, 20, Math.PI), M('#8a5a3c')); handle.position.set(0, .78, .19); bag.add(handle);
   const turntable = new THREE.Group(); turntable.position.set(-1.6, 0, -2.8); scene.add(turntable);
@@ -374,7 +427,7 @@
   hotspot('desk', 'Meet me', new THREE.Vector3(.55, 3.15, -3.2), .9);
   hotspot('dog', 'Pet the dog', new THREE.Vector3(3.0, 1.0, -.2), .6);
   const FOC = {
-    bag:     { p: new THREE.Vector3(-1.7, .7, 1.7),  z: 2.6, e: .7, hs: new THREE.Vector3(-1.9, 1.25, 1.6) },
+    bag:     { p: new THREE.Vector3(-1.0, .7, 3.7),  z: 2.6, e: .7, hs: new THREE.Vector3(-1.2, 1.25, 3.6) },
     shelf:   { p: new THREE.Vector3(-3.8, 2.8, -.1), z: 1.9, e: .8, hs: new THREE.Vector3(-3.7, 3.9, -.5) },
     cube:    { p: new THREE.Vector3(-1.6, .9, -2.8), z: 2.6, e: .7, hs: new THREE.Vector3(-1.6, 1.7, -2.8) },
     monitor: { p: new THREE.Vector3(2.0, 2.5, -3.3), z: 2.0, e: .7, hs: new THREE.Vector3(2.45, 3.1, -3.2) }
