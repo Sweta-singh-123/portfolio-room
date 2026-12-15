@@ -248,52 +248,81 @@
   cyl(.04, .04, 2.2, dark, -3.4, 1.1, 3.2); sph(.3, M('#ffffff', { emissive: '#ffe0b0', emissiveIntensity: .05 }), -3.4, 2.3, 3.2);
   cyl(.38, .3, .6, M('#ffffff'), -3.0, .3, -3.4); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28; const l = sph(.22, leaf, -3.0 + Math.cos(a) * .3, .95 + (i % 3) * .2, -3.4 + Math.sin(a) * .3); l.scale.set(1, 1.8, 1); }
 
-  // ---------- the tiny person at the desk: soft, rounded forms (front is -z)
+  // ---------- the person at the desk: a young woman, formal red outfit (front is -z)
   const me = new THREE.Group(); me.position.set(1.2, 0, -1.7); scene.add(me);
-  const skin = M('#e9ad86', { roughness: .55 }), shirt = M(ACC, { roughness: .8 }), pants = M('#262b36', { roughness: .85 }), shoe = M('#15171c', { roughness: .5 }), hairM = M('#2a1d15', { roughness: .7 });
+  const skin = M('#d9a37e', { roughness: .5 }), top = M('#8c1220', { roughness: .75 }), skirtM = M('#76101b', { roughness: .8 }), shoe = M('#16161a', { roughness: .35, metalness: .1 }), hairM = M('#25150f', { roughness: .65 }), gold = M('#e3b44f', { roughness: .22, metalness: .85 }), lipM = M('#b3263a', { roughness: .3 }), nailM = M('#e9a0a8', { roughness: .3 });
   function ell(r, sx, sy, sz, mat, x, y, z, parent) { const m = sph(r, mat, x, y, z, parent); m.scale.set(sx, sy, sz); m.receiveShadow = true; return m; }
-  // legs: thighs along the seat, shins down, shoes
+  // legs: red skirt over the thighs, bare knees and shins, black heels
   for (const sx of [-1, 1]) {
-    const th = cyl(.135, .125, .66, pants, sx * .16, 1.02, -.28, me, 20); th.rotation.x = Math.PI / 2;
-    ell(.135, 1, 1, 1, pants, sx * .16, 1.02, .05, me);
-    cyl(.115, .095, .86, pants, sx * .16, .58, -.62, me, 20); ell(.12, 1, 1, 1, pants, sx * .16, 1.0, -.62, me);
-    ell(.13, 1, .55, 1.7, shoe, sx * .16, .14, -.7, me);
+    const th = cyl(.16, .14, .56, skirtM, sx * .15, 1.04, -.3, me, 24); th.rotation.x = Math.PI / 2;
+    ell(.115, 1, 1, 1, skin, sx * .15, 1.0, -.6, me);                                        // knee
+    cyl(.105, .065, .84, skin, sx * .15, .58, -.64, me, 24); ell(.105, 1, 1.55, 1, skin, sx * .15, .76, -.67, me);   // shin + calf
+    ell(.07, 1, .6, 1.5, shoe, sx * .15, .1, -.72, me); cyl(.02, .015, .1, shoe, sx * .15, .05, -.62, me, 8);   // shoe + heel
   }
-  ell(.22, 1.5, .8, 1.5, pants, 0, 1.03, 0, me);                                  // hips
-  const torso = ell(.42, 1, 1.15, .8, shirt, 0, 1.66, .1, me);                    // chest
-  ell(.34, 1.1, .9, .85, shirt, 0, 1.3, .1, me);                                  // belly
-  ell(.2, 1, 1, 1, shirt, -.4, 1.98, .1, me); ell(.2, 1, 1, 1, shirt, .4, 1.98, .1, me);   // shoulders
-  cyl(.09, .1, .2, skin, 0, 2.17, .1, me, 16);                                    // neck
-  const headG = new THREE.Group(); headG.position.set(0, 2.44, .1); me.add(headG);
-  ell(.3, 1, 1.08, 1.02, skin, 0, 0, 0, headG);
-  // curly hair: many small spheres on the top and back of the head
-  let seed = 7; const rnd01 = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  for (let i = 0; i < 46; i++) {
-    const th = rnd01() * Math.PI * 2, ph = Math.acos(1 - rnd01() * 1.25), R = .32;           // upper cap
-    const x = Math.sin(ph) * Math.cos(th) * R, y = Math.cos(ph) * R * 1.05 + .02, z = Math.sin(ph) * Math.sin(th) * R;
-    if (z < -.17 && y < .2) continue;                                                      // keep the face clear
-    sph(.085 + rnd01() * .05, hairM, x, y, z + .03, headG);
+  cyl(.3, .52, .5, skirtM, 0, 1.12, -.04, me, 32);                                          // flared skirt
+  box(.62, .05, .3, M('#1b1b20'), 0, 1.4, .04, me).castShadow = false;                      // belt
+  const torso = ell(.36, 1, 1.15, .78, top, 0, 1.7, .1, me);                               // fitted top
+  ell(.27, 1, .9, .75, top, 0, 1.4, .1, me);                                                // waist
+  ell(.14, 1, 1, 1, top, -.34, 1.98, .1, me); ell(.14, 1, 1, 1, top, .34, 1.98, .1, me);   // shoulders
+  ell(.1, 1.1, .7, .5, skin, 0, 2.04, -.14, me);                                              // neckline
+  cyl(.07, .085, .24, skin, 0, 2.2, .1, me, 16);                                            // slim neck
+  const headG = new THREE.Group(); headG.position.set(0, 2.46, .1); me.add(headG);
+  ell(.28, 1, 1.1, 1, skin, 0, 0, 0, headG); ell(.2, 1, .8, 1, skin, 0, -.17, -.06, headG);   // head + soft jaw
+  // curly hair: crown, long curls down the back and sides, side-swept fringe
+  let seed = 11; const rnd01 = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 52; i++) {
+    const th = rnd01() * Math.PI * 2, ph = Math.acos(1 - rnd01() * 1.3), R = .31;
+    const x = Math.sin(ph) * Math.cos(th) * R, y = Math.cos(ph) * R * 1.08 + .03, z = Math.sin(ph) * Math.sin(th) * R;
+    if (z < -.15 && y < .22) continue;
+    sph(.09 + rnd01() * .05, hairM, x, y, z + .03, headG);
   }
-  for (const [x, y, z] of [[-.16, .26, -.2], [0, .3, -.19], [.16, .26, -.2], [-.26, .15, -.1], [.26, .15, -.1]]) sph(.085, hairM, x, y, z, headG);   // fringe
-  const eyeW = M('#ffffff', { roughness: .35 }), eyeD = M('#1b1410', { roughness: .25 }), blinkers = [];
+  for (let i = 0; i < 70; i++) {
+    const phi = (rnd01() * 2 - 1) * Math.PI * .66, R = .27 + rnd01() * .09, y = .1 - rnd01() * .78;
+    const x = Math.sin(phi) * R * 1.05, z = Math.cos(phi) * R * .95 + .03;
+    if (Math.abs(x) > .2 && z < .04) continue;
+    sph(.085 + rnd01() * .05, hairM, x, y, z, headG);
+  }
+  for (const [x, y, z] of [[-.2, .27, -.2], [-.06, .31, -.2], [.1, .3, -.2], [.22, .24, -.18], [.28, .1, -.1], [-.29, .12, -.08]]) sph(.085, hairM, x, y, z, headG);
+  const eyeW = M('#ffffff', { roughness: .3 }), iris = M('#4a2a18', { roughness: .25 }), pupil = M('#0d0806', { roughness: .2 }), blinkers = [];
   for (const sx of [-1, 1]) {
-    const w = sph(.058, eyeW, sx * .11, .03, -.272, headG); w.scale.set(1, 1.05, .6); blinkers.push(w);
-    sph(.03, eyeD, sx * .11, .03, -.303, headG);
-    const br = box(.14, .026, .03, hairM, sx * .11, .125, -.268, headG); br.rotation.z = sx * -.12; br.castShadow = false;
-    ell(.045, .8, 1.2, .7, skin, sx * .3, -.01, .02, headG);                              // ears
+    const w = sph(.06, eyeW, sx * .105, .035, -.268, headG); w.scale.set(1.15, .95, .6); blinkers.push(w);
+    sph(.036, iris, sx * .105, .035, -.299, headG); sph(.017, pupil, sx * .105, .035, -.314, headG);
+    const lash = box(.1, .014, .02, pupil, sx * .105, .085, -.28, headG); lash.rotation.z = sx * -.15; lash.castShadow = false;          // upper lash line
+    for (let k = 0; k < 3; k++) { const f = box(.01, .04, .01, pupil, sx * (.145 + k * .015), .095 + k * .004, -.272, headG); f.rotation.z = sx * -(.5 + k * .25); f.castShadow = false; }
+    const br = box(.115, .016, .02, hairM, sx * .105, .15, -.262, headG); br.rotation.z = sx * -.18; br.castShadow = false;               // slim arched brow
+    ell(.045, .75, 1.2, .7, skin, sx * .285, -.01, .0, headG);                                                                              // ear
+    const hoop = new THREE.Mesh(new THREE.TorusGeometry(.05, .009, 8, 24), gold); hoop.position.set(sx * .31, -.075, .0); hoop.rotation.y = Math.PI / 2; headG.add(hoop);   // earring
+    sph(.016, gold, sx * .31, -.03, .0, headG);                                                                                             // stud
+    ell(.05, 1.1, .7, .3, M('#e59a8f', { roughness: .8 }), sx * .17, -.075, -.245, headG);                                                  // blush
   }
-  ell(.05, 1, 1.1, 1, M('#dc9a76', { roughness: .5 }), 0, -.04, -.3, headG);                // nose
-  const mouth = box(.12, .022, .03, M('#a8493f'), 0, -.14, -.268, headG); mouth.castShadow = false;
-  for (let i = 0; i < 16; i++) { const a2 = (i / 15) * Math.PI; sph(.055, hairM, Math.cos(a2) * .22, -.12 - Math.sin(a2) * .1, -.2 + (Math.sin(a2) * .05), headG); }   // short beard
+  ell(.04, 1, 1.2, 1, M('#cf936f', { roughness: .5 }), 0, -.045, -.285, headG);                                                             // nose
+  ell(.033, 1.7, .5, .55, lipM, 0, -.135, -.262, headG); ell(.036, 1.6, .6, .6, lipM, 0, -.158, -.258, headG);                              // lips
   const armL = new THREE.Group(), armR = new THREE.Group();
-  armL.position.set(-.44, 1.97, .1); armR.position.set(.44, 1.97, .1); me.add(armL); me.add(armR);
+  armL.position.set(-.38, 1.97, .1); armR.position.set(.38, 1.97, .1); me.add(armL); me.add(armR);
+  const Yv = new THREE.Vector3(0, 1, 0);
+  function limb(parent, p0, p1, r0, r1, mat) {            // a tapered cylinder from p0 to p1
+    const d = new THREE.Vector3().subVectors(p1, p0), len = d.length();
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, len, 18), mat);
+    m.position.copy(p0).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(Yv, d.clone().normalize()); m.castShadow = true; parent.add(m); return m;
+  }
+  const ELBOW = new THREE.Vector3(0, -.55, -.1), FORE = new THREE.Vector3(0, -.03, -.42), ORIGIN = new THREE.Vector3();
   function arm(g) {
-    const up = cyl(.09, .08, .75, shirt, 0, -.34, -.1, g, 16); up.rotation.x = -.7;
-    const fa = cyl(.075, .065, .5, skin, 0, -.62, -.52, g, 16); fa.rotation.x = -1.4;
-    const hand = sph(.085, skin, 0, .26, 0, fa); hand.scale.set(1, 1.1, .9);
-    return fa;
+    limb(g, ORIGIN, ELBOW, .078, .064, top); ell(.066, 1, 1, 1, top, ELBOW.x, ELBOW.y, ELBOW.z, g);        // upper arm + elbow
+    const fg = new THREE.Group(); fg.position.copy(ELBOW); g.add(fg);                                      // forearm pivots at the elbow
+    limb(fg, ORIGIN, FORE, .058, .042, skin); ell(.044, 1, 1, 1, skin, FORE.x, FORE.y, FORE.z, fg);
+    const br = new THREE.Mesh(new THREE.TorusGeometry(.05, .007, 8, 20), gold); br.position.copy(FORE).multiplyScalar(.9); br.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), FORE.clone().normalize()); fg.add(br);   // bracelet
+    const hand = new THREE.Group(); hand.position.copy(FORE); hand.quaternion.setFromUnitVectors(Yv, FORE.clone().normalize()); hand.scale.setScalar(1.55); fg.add(hand);
+    ell(.05, 1.15, .8, .5, skin, 0, .03, 0, hand);                                                          // palm
+    [[-.036, .1], [-.012, .118], [.013, .112], [.037, .092]].forEach(([fx, fl]) => {                        // four fingers
+      const f = cyl(.014, .011, fl, skin, fx, .06 + fl / 2, 0, hand, 8); f.rotation.x = -.12; f.castShadow = false;
+      ell(.0135, 1, 1, 1, nailM, fx, .06 + fl + .003, -.006, hand);                                         // nail
+    });
+    const th = cyl(.015, .012, .075, skin, .062, .035, 0, hand, 8); th.rotation.z = -.7; th.castShadow = false;   // thumb
+    fg.userData.hand = hand; return fg;
   }
   const forearmL = arm(armL), forearmR = arm(armR);
+  const handMug = new THREE.Group(); handMug.visible = false; forearmR.userData.hand.add(handMug);
+  cyl(.06, .052, .1, M('#ffffff'), 0, .08, -.02, handMug, 18); cyl(.05, .05, .01, M('#6b3f26'), 0, .13, -.02, handMug, 18);
 
   // steam above the mug
   const steam = [];
@@ -535,11 +564,11 @@
     const kk = Math.min(1, dt * 3.4); curLook.lerp(tLook, kk); curZoom += (tZoom - curZoom) * kk; curElev += (tElev - curElev) * kk; placeCamera();
     cube.rotation.y += dt * .9; cube.rotation.x += dt * .35; cubeWire.rotation.y -= dt * .5; cube.position.y = cubeWire.position.y = .85 + Math.sin(t * 1.4) * .05; handle.rotation.z = Math.sin(t * 1.2) * .05;
     // typing + a coffee sip every ~12 s
-    const forced = t - sipStart < 2.0, cyc = t % 12, sipping = forced || (cyc > 9.2 && cyc < 11.2);
+    const forced = t - sipStart < 2.0, cyc = t % 12, sipping = forced || (cyc > 9.2 && cyc < 11.2); handMug.visible = sipping; mug.visible = !sipping;
     const type = Math.sin(t * 14) * .06 * (1 - E);
-    forearmL.rotation.x = -1.4 + (sipping ? 0 : type); armL.rotation.x = sipping ? 0 : Math.sin(t * 11) * .03;
-    if (sipping) { const p = Math.sin(((forced ? t - sipStart : cyc - 9.2)) / 2 * Math.PI); armR.rotation.x = p * 1.25; headG.rotation.x = -p * .1; }
-    else { armR.rotation.x = Math.sin(t * 12 + 1) * .03; headG.rotation.x = 0; forearmR.rotation.x = -1.4 + Math.sin(t * 13) * .06; }
+    forearmL.rotation.x = (sipping ? 0 : type); armL.rotation.x = sipping ? 0 : Math.sin(t * 11) * .03;
+    if (sipping) { const p = Math.sin(((forced ? t - sipStart : cyc - 9.2)) / 2 * Math.PI); armR.rotation.x = p * 1.1; forearmR.rotation.x = p * 1.0; headG.rotation.x = -p * .08; }
+    else { armR.rotation.x = Math.sin(t * 12 + 1) * .03; headG.rotation.x = 0; forearmR.rotation.x = Math.sin(t * 13) * .06; }
     headG.rotation.y = Math.sin(t * .5) * .08; torso.scale.y = 1.15 + Math.sin(t * 1.6) * .014;
     steam.forEach((s, i) => { const p = ((t * .35 + i / steam.length) % 1); s.position.set(2.75 + Math.sin(t + i) * .04, 1.9 + p * .5, -2.6); s.material.opacity = Math.sin(p * Math.PI) * .35; s.scale.setScalar(1 + p * 1.4); });
     spots.forEach(s => { s.g.visible = deskGoal === 0 && projIdx < 0; const pulse = 1 + Math.sin(t * 3 + s.g.id) * .12; s.hover += ((hovered === s ? 1 : 0) - s.hover) * Math.min(1, dt * 10); const sc2 = pulse + s.hover * .35; s.g.scale.setScalar(sc2); s.g.quaternion.copy(camera.quaternion); });
