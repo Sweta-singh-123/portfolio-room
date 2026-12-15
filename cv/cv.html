@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Sweta Singh - CV</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --ink:#151a24; --mut:#5b6472; --acc:#2f6df6; --navy:#10172a; --line:#e3e7ee; --chip:#eef3ff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; }
+  body { width:210mm; height:297mm; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; color:var(--ink); font-size:9.6pt; line-height:1.42; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  header { background:var(--navy); color:#fff; padding:15mm 14mm 9mm; position:relative; overflow:hidden; }
+  header::after { content:""; position:absolute; right:-18mm; top:-22mm; width:70mm; height:70mm; border-radius:50%; background:var(--acc); opacity:.28; }
+  header::before { content:""; position:absolute; right:22mm; bottom:-16mm; width:34mm; height:34mm; border-radius:50%; background:#ffcf8a; opacity:.22; }
+  h1 { margin:0; font-size:27pt; letter-spacing:-.02em; font-weight:700; position:relative; z-index:1; }
+  .role { margin:2px 0 8px; font-size:11.5pt; color:#9db8ff; font-weight:600; position:relative; z-index:1; }
+  .contact { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:8.8pt; color:#dfe6f5; position:relative; z-index:1; }
+  .contact span::before { content:"• "; color:var(--acc); }
+  .contact a { color:#dfe6f5; text-decoration:none; }
+  .wrap { display:grid; grid-template-columns: 1fr 64mm; gap:0 9mm; padding:8mm 14mm 0; }
+  h2 { font-size:9pt; text-transform:uppercase; letter-spacing:.14em; color:var(--acc); margin:0 0 5px; padding-bottom:3px; border-bottom:1.5px solid var(--line); }
+  section { margin-bottom:9px; }
+  .summary { font-size:10pt; color:#2a3140; margin:0 0 10px; }
+  .job { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+  .job b { font-size:10.4pt; } .job .when { color:var(--mut); font-size:8.8pt; white-space:nowrap; }
+  .org { color:var(--mut); font-size:9pt; margin-bottom:2px; }
+  ul { margin:3px 0 0; padding-left:14px; } li { margin:2px 0; }
+  .ph { background:#fff3c4; padding:0 3px; border-radius:3px; }
+  .proj { margin-bottom:6px; } .proj .t { font-weight:650; } .proj .s { color:var(--mut); font-size:8.8pt; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; } .chip { background:var(--chip); color:#1f3a8a; padding:2px 8px; border-radius:99px; font-size:8.6pt; font-weight:600; }
+  .grp { font-size:8.4pt; color:var(--mut); text-transform:uppercase; letter-spacing:.08em; margin:7px 0 3px; font-weight:650; }
+  .side li { margin:3px 0; }
+  .edu b { font-size:10pt; }
+  .links a { color:var(--acc); text-decoration:none; }
+</style></head>
+<body>
+<header>
+  <h1>Sweta Singh</h1>
+  <div class="role">Software Engineer · Java &amp; Spring Boot · 3D Animation &amp; Content Creation</div>
+  <div class="contact">
+    <span>Hyderabad, India</span>
+    <span><a href="mailto:imsweta2022@gmail.com">imsweta2022@gmail.com</a></span>
+    <span><a href="https://www.linkedin.com/in/sweta-singh-076093255/">linkedin.com/in/sweta-singh-076093255</a></span>
+    <span><a href="https://github.com/Sweta-singh-123">github.com/Sweta-singh-123</a></span>
+  </div>
+</header>
+<div class="wrap">
+  <main>
+    <p class="summary">Software engineer building with Java and Spring Boot in a production team, with a full-stack MERN background and a strong base in data structures and algorithms. I also create 3D animation and explainer content, and I like making hard ideas simple.</p>
+
+    <section>
+      <h2>Experience</h2>
+      <div class="job"><b>Software Engineer</b><span class="when">2026 – Present</span></div>
+      <div class="org">Enfec · Hyderabad, India</div>
+      <ul>
+        <li>Develop and maintain backend features in <b>Java</b> and <b>Spring Boot</b> as part of a production software team.</li>
+        <li>Write, debug and review code, and deliver work to project deadlines in a collaborative team.</li>
+        <li><span class="ph">[Add your real result here: what you built, the project or domain, and one number if you have it]</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <div class="proj"><div class="t">E-Commerce Website <span class="s">· React, Redux, React Router</span></div>
+        <ul><li>Built a responsive food-ordering site with a dynamic 100+ item menu and optimized components.</li>
+        <li>Implemented real-time cart and order updates with Redux state management.</li></ul></div>
+      <div class="proj"><div class="t">Online Learning Platform <span class="s">· Node.js, Express.js, MongoDB</span></div>
+        <ul><li>Built login, browsing of 50+ courses, quizzes and progress tracking, with analytics on user engagement.</li>
+        <li>Stored user and feedback data in MongoDB to support insights.</li></ul></div>
+      <div class="proj"><div class="t">3D Animated Explainers <span class="s">· Blender, scripting, voice and video editing</span></div>
+        <ul><li>Write, model, animate and edit short 3D explainer videos that teach programming concepts.</li></ul></div>
+    </section>
+
+    <section class="edu">
+      <h2>Education</h2>
+      <div class="job"><b>Lovely Professional University</b><span class="when">Class of 2026</span></div>
+      <div class="org">B.Tech, Computer Science and Engineering · CGPA 7.5</div>
+    </section>
+  </main>
+
+  <aside class="side">
+    <section>
+      <h2>Skills</h2>
+      <div class="grp">Languages</div><div class="chips"><span class="chip">Java</span><span class="chip">C++</span><span class="chip">C</span><span class="chip">Python</span></div>
+      <div class="grp">Backend</div><div class="chips"><span class="chip">Spring Boot</span><span class="chip">Node.js</span><span class="chip">Express.js</span><span class="chip">REST APIs</span><span class="chip">MongoDB</span></div>
+      <div class="grp">Frontend</div><div class="chips"><span class="chip">React.js</span><span class="chip">Redux</span><span class="chip">Tailwind CSS</span></div>
+      <div class="grp">Tools</div><div class="chips"><span class="chip">Git</span><span class="chip">GitHub</span><span class="chip">Postman</span><span class="chip">VS Code</span></div>
+      <div class="grp">Creative</div><div class="chips"><span class="chip">3D Animation</span><span class="chip">Blender</span><span class="chip">Content Creation</span></div>
+    </section>
+    <section>
+      <h2>Achievements</h2>
+      <ul>
+        <li>Gold Medal in C++ programming, HackerRank</li>
+        <li>Amateur (5) Batch certificate in programming, HackerEarth</li>
+        <li>200+ coding problems solved across platforms</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Training &amp; Certificates</h2>
+      <ul>
+        <li>Mastering Data Structures and Algorithms using C and C++, Udemy (2024)</li>
+        <li>Programming in C++, Coursera (2024)</li>
+        <li>Server Side JavaScript with Node.js, Coursera (2024)</li>
+        <li>MERN Stack program, 45+ hours, hands-on</li>
+        <li>Complete Python Bootcamp, Udemy</li>
+        <li>Cloud Computing, NPTEL</li>
+      </ul>
+    </section>
+    <section class="links">
+      <h2>Profiles</h2>
+      <div><a href="https://codolio.com/profile/swetasingh">Codolio</a> · <a href="https://www.hackerrank.com/profile/imsweta2022">HackerRank</a> · <a href="https://www.hackerearth.com/@imsweta2022/">HackerEarth</a></div>
+    </section>
+  </aside>
+</div>
+</body></html>

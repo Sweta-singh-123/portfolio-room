@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio Room</title>
+<style>
+  :root { --acc:#2f6df6; --ink:#16181d; --mut:#6b7280; --card:rgba(255,255,255,.92); --line:rgba(0,0,0,.08); }
+  @media (prefers-color-scheme: dark) { :root { --ink:#f2f4f8; --mut:#a3a9b5; --card:rgba(22,24,30,.92); --line:rgba(255,255,255,.12);} }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#10131a; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); }
+  canvas { display:block; width:100%; height:100%; touch-action:none; }
+  .hud { position:fixed; left:16px; right:16px; display:flex; align-items:center; justify-content:space-between; gap:8px; pointer-events:none; }
+  .hud > * { pointer-events:auto; }
+  #top { top:calc(14px + env(safe-area-inset-top)); }
+  #bottom { bottom:calc(14px + env(safe-area-inset-bottom)); justify-content:center; }
+  .pill { background:var(--card); border:1px solid var(--line); border-radius:999px; padding:8px 14px; font-size:14px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); display:flex; align-items:center; gap:8px; }
+  .pill b { font-weight:650; }
+  .live { font-size:11px; letter-spacing:.08em; font-weight:700; color:var(--acc); display:flex; align-items:center; gap:5px; }
+  .live::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--acc); animation:blink 1.6s infinite; }
+  @keyframes blink { 50% { opacity:.25; } }
+  button.btn { font:inherit; font-size:14px; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:8px 14px; cursor:pointer; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  button.btn:hover { border-color:var(--acc); }
+  button.btn.primary { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .row { display:flex; gap:8px; }
+  #timebar { width:min(560px,100%); padding:10px 14px; border-radius:18px; display:flex; align-items:center; gap:12px; }
+  #clock { font-variant-numeric:tabular-nums; min-width:92px; font-size:14px; }
+  #clock small { display:block; color:var(--mut); font-size:11px; }
+  #slider { flex:1; accent-color:var(--acc); min-width:0; }
+  #tip { position:fixed; pointer-events:none; background:var(--ink); color:var(--card); font-size:12px; padding:5px 9px; border-radius:8px; transform:translate(-50%,-140%); white-space:nowrap; opacity:0; transition:opacity .12s; }
+  #panel { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:16px; background:rgba(8,10,14,.45); }
+  #panel.open { display:flex; }
+  .card { width:min(440px,100%); background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:22px; padding:24px; box-shadow:0 24px 60px rgba(0,0,0,.35); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); animation:pop .18s ease-out; }
+  @keyframes pop { from { transform:translateY(10px) scale(.98); opacity:0; } }
+  .card h2 { margin:0 0 4px; font-size:22px; }
+  .card .sub { color:var(--mut); font-size:14px; margin:0 0 14px; }
+  .card ul { margin:0 0 16px; padding-left:18px; line-height:1.55; font-size:15px; }
+  .card p { line-height:1.55; font-size:15px; margin:0 0 16px; }
+  .links { display:flex; flex-wrap:wrap; gap:8px; }
+  .links a { text-decoration:none; }
+  .close { float:right; margin:-6px -6px 0 0; width:34px; height:34px; border-radius:50%; padding:0; font-size:18px; line-height:1; }
+  #hint { position:fixed; left:50%; top:calc(66px + env(safe-area-inset-top)); transform:translateX(-50%); font-size:13px; color:#fff; background:rgba(0,0,0,.45); padding:6px 12px; border-radius:999px; transition:opacity .6s; pointer-events:none; white-space:nowrap; }
+  .card.wide { width:min(720px,100%); max-height:86vh; overflow:auto; }
+  .card .bio { color:var(--ink); }
+  .proj { display:flex; gap:10px; align-items:baseline; padding:10px 0; border-top:1px solid var(--line); font-size:14.5px; flex-wrap:wrap; }
+  .proj .ic { width:22px; text-align:center; }
+  .proj a.nm { font-weight:650; color:var(--acc); text-decoration:none; }
+  .proj .ds { color:var(--mut); flex:1; min-width:180px; }
+  .proj .tg a { margin-left:8px; font-size:12.5px; color:var(--acc); text-decoration:none; }
+  .linksline a { margin-right:14px; color:var(--acc); text-decoration:none; font-size:14.5px; }
+  #deskui { display:none; } body.desk #deskui { display:block; }
+  body.desk #top, body.desk #bottom, body.desk #hint { display:none; }
+  #deskback { position:fixed; top:calc(14px + env(safe-area-inset-top)); left:16px; }
+  #deskall { position:fixed; top:calc(14px + env(safe-area-inset-top)); right:16px; }
+  #deskname { position:fixed; left:20px; bottom:calc(76px + env(safe-area-inset-bottom)); margin:0; font-size:clamp(34px,8vw,64px); font-weight:650; letter-spacing:-.04em; color:#fff; text-shadow:0 2px 24px rgba(0,0,0,.45); pointer-events:none; }
+  #deskbtns { position:fixed; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); display:flex; flex-wrap:wrap; gap:8px; }
+  button.btn.light { background:#fff; color:#111; border-color:#fff; }
+  .dof { position:fixed; top:0; bottom:0; width:17vw; pointer-events:none; opacity:0; transition:opacity .7s; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+  #dofL { left:0; -webkit-mask-image:linear-gradient(to right,#000 25%,transparent); mask-image:linear-gradient(to right,#000 25%,transparent); }
+  #dofR { right:0; -webkit-mask-image:linear-gradient(to left,#000 25%,transparent); mask-image:linear-gradient(to left,#000 25%,transparent); }
+  #vig { position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity .7s; background:radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(5,9,26,.42) 100%); }
+  body.desk .dof, body.proj .dof, body.desk #vig, body.proj #vig { opacity:1; }
+  #projui { display:none; } body.proj #projui { display:block; }
+  body.proj #top, body.proj #bottom, body.proj #hint, body.proj #deskui { display:none; }
+  #pback { position:fixed; top:calc(14px + env(safe-area-inset-top)); left:16px; }
+  #pright { position:fixed; top:calc(14px + env(safe-area-inset-top)); right:16px; display:flex; gap:8px; align-items:center; }
+  #ppager { padding:3px 6px; } #ppager button { border:0; background:transparent; color:var(--ink); font-size:18px; cursor:pointer; padding:2px 8px; }
+  #pcount { font-variant-numeric:tabular-nums; font-size:13px; color:var(--mut); }
+  #pname { position:fixed; left:20px; bottom:calc(150px + env(safe-area-inset-bottom)); margin:0; font-size:clamp(32px,7.5vw,60px); font-weight:650; letter-spacing:-.04em; color:#fff; text-shadow:0 2px 24px rgba(0,0,0,.5); max-width:90vw; }
+  #pdesc { position:fixed; left:20px; bottom:calc(78px + env(safe-area-inset-bottom)); margin:0; max-width:min(520px,88vw); color:#e8ecf6; font-size:clamp(14px,2.2vw,17px); line-height:1.4; text-shadow:0 1px 12px rgba(0,0,0,.6); }
+  #pbtns { position:fixed; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); display:flex; flex-wrap:wrap; gap:8px; }
+  #pname, #pdesc, #pbtns { animation:rise .5s ease-out; } @keyframes rise { from { opacity:0; transform:translateY(12px); } }
+  .shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:10px; } .shots img { width:100%; border-radius:12px; border:1px solid var(--line); display:block; }
+  #bubble { position:fixed; max-width:min(250px,60vw); background:#fffaf0; color:#1b1b1b; font-weight:650; font-size:clamp(15px,2.2vw,19px); line-height:1.25; padding:12px 16px; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,.3); pointer-events:none; opacity:0; transform:translateY(6px) scale(.96); transition:opacity .2s, transform .2s; }
+  #bubble.show { opacity:1; transform:none; }
+  #bubble::after { content:""; position:absolute; left:-9px; bottom:14px; border:9px solid transparent; border-right-color:#fffaf0; border-left:0; }
+  #toast { position:fixed; left:50%; top:22%; transform:translate(-50%,0); background:var(--ink); color:var(--card); padding:8px 14px; border-radius:999px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; }
+  #toast.show { opacity:1; }
+  @media (max-width:520px) { #top .pill.name { font-size:13px; padding:7px 11px; } #clock { min-width:76px; } }
+  @media (prefers-reduced-motion: reduce) { .live::before { animation:none; } .card { animation:none; } }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Interactive 3D office. Click the monitor, phone or poster."></canvas>
+
+<div class="dof" id="dofL"></div><div class="dof" id="dofR"></div><div id="vig"></div>
+<div class="hud" id="top">
+  <div class="pill name"><b id="nm"></b><span class="live">LIVE</span></div>
+  <div class="row"><button class="btn" id="b-cv">CV</button><button class="btn primary" id="b-contact">Contact</button></div>
+</div>
+<div id="hint">Click the glowing dots · drag to look around</div>
+<div class="hud" id="bottom">
+  <div class="pill" id="timebar">
+    <div id="clock"><span id="clk">--:--</span><small id="loc"></small></div>
+    <input id="slider" type="range" min="0" max="24" step="0.01" aria-label="Time of day">
+    <button class="btn" id="now">now</button>
+  </div>
+</div>
+<div id="tip"></div>
+<div id="toast"></div>
+<div id="bubble"></div>
+<div id="projui">
+  <button class="btn" id="pback">← back to room</button>
+  <div id="pright"><div class="pill" id="ppager"><button id="pprev" aria-label="Previous project">‹</button><span id="pcount"></span><button id="pnext" aria-label="Next project">›</button></div><button class="btn" id="pall">all projects ↗</button></div>
+  <h1 id="pname"></h1><p id="pdesc"></p><div id="pbtns"></div>
+</div>
+<div id="deskui">
+  <button class="btn" id="deskback">← back to room</button>
+  <button class="btn" id="deskall">all projects ↗</button>
+  <h1 id="deskname"></h1>
+  <div id="deskbtns"></div>
+</div>
+<div id="panel" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+  const C = window.CONFIG || {};
+  const ACC = C.accent || '#2f6df6';
+  document.documentElement.style.setProperty('--acc', ACC);
+  document.title = (C.name || 'Portfolio') + ' - Portfolio Room';
+  document.getElementById('nm').textContent = (C.name || 'Your Name');
+  document.getElementById('loc').textContent = (C.location ? C.location + ' time' : 'local time');
+
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-6, 6, 6, -6, 0.1, 100);
+  const LOOK = new THREE.Vector3(0, 1.6, 0);
+  const FOCUS = new THREE.Vector3(1.6, 1.75, -1.8), look = LOOK.clone();
+  let yaw = 0, yawTarget = 0, deskT = 0, deskGoal = 0, projIdx = -1;
+  const curLook = LOOK.clone(), tLook = LOOK.clone(); let curZoom = 1, tZoom = 1, curElev = 1, tElev = 1;
+  const ease = t => t * t * (3 - 2 * t);
+  function setView(p, z, e, instant) { tLook.copy(p); tZoom = z; tElev = e; if (instant) { curLook.copy(tLook); curZoom = z; curElev = e; } }
+  function placeCamera() {
+    const r = 13, a = Math.PI / 4 + yaw; look.copy(curLook);
+    camera.position.set(look.x + Math.sin(a) * r, look.y + 7.6 * curElev, look.z + Math.cos(a) * r); camera.lookAt(look);
+    if (Math.abs(camera.zoom - curZoom) > 1e-4) { camera.zoom = curZoom; camera.updateProjectionMatrix(); }
+  }
+  function resize() {
+    const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false);
+    const asp = w / h, halfW0 = 7.6;
+    let halfW = halfW0, halfH = halfW0 / asp;
+    if (halfH < 5.6) { halfH = 5.6; halfW = halfH * asp; }
+    camera.left = -halfW; camera.right = halfW; camera.top = halfH; camera.bottom = -halfH; camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize); resize(); placeCamera();
+
+  // ---------- helpers
+  const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .75, metalness: 0 }, o || {}));
+  function box(w, h, d, mat, x, y, z, parent) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true; (parent || scene).add(m); return m;
+  }
+  function cyl(rt, rb, h, mat, x, y, z, parent, seg) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 24), mat); m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true; (parent || scene).add(m); return m;
+  }
+  function sph(r, mat, x, y, z, parent) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), mat); m.position.set(x, y, z);
+    m.castShadow = true; (parent || scene).add(m); return m;
+  }
+
+  // ---------- room shell: floor + two back walls
+  const wallMat = M('#eef0f3'), wall2Mat = M('#e4e7ec'), floorMat = M('#d8cbb8', { roughness: .9 });
+  const floor = box(8.6, .2, 8.6, floorMat, .3, -.1, .3); floor.castShadow = false;
+  box(.25, 4.2, 8.6, wallMat, -4.125, 2.1, .3);                      // wall on x = -4
+  box(8.6, 4.2, .25, wall2Mat, .3, 2.1, -4.125);                     // wall on z = -4
+  box(.12, .12, 8.6, M('#ffffff'), -3.94, .06, .3).castShadow = false;   // skirting
+  box(8.6, .12, .12, M('#ffffff'), .3, .06, -3.94).castShadow = false;
+  // rug
+  const rug = box(3.4, .04, 2.4, M(ACC, { roughness: 1 }), 0.4, .02, -.5); rug.castShadow = false;
+  rug.material.color.offsetHSL(0, -.15, .28);
+
+  // ---------- window with a live sky
+  const skyCv = document.createElement('canvas'); skyCv.width = 512; skyCv.height = 320;
+  const skyCtx = skyCv.getContext('2d'); const skyTex = new THREE.CanvasTexture(skyCv); skyTex.encoding = THREE.sRGBEncoding;
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.1), new THREE.MeshBasicMaterial({ map: skyTex }));
+  sky.position.set(1.6, 2.6, -3.96); scene.add(sky);
+  const frameMat = M('#ffffff');
+  box(3.6, .1, .14, frameMat, 1.6, 3.7, -3.95); box(3.6, .1, .14, frameMat, 1.6, 1.5, -3.95);
+  box(.1, 2.3, .14, frameMat, -.2, 2.6, -3.95); box(.1, 2.3, .14, frameMat, 3.4, 2.6, -3.95);
+  box(.06, 2.1, .1, frameMat, 1.6, 2.6, -3.94); box(3.4, .06, .1, frameMat, 1.6, 2.6, -3.94);
+  box(3.8, .08, .35, frameMat, 1.6, 1.46, -3.8);
+
+  // ---------- desk (against back wall) + chair + gear
+  const wood = M('#c9a37a', { roughness: .6 }), dark = M('#2a2e36', { roughness: .5 }), white = M('#f7f8fa'), metal = M('#9aa1ad', { roughness: .35, metalness: .6 });
+  box(4.4, .14, 1.7, wood, 1.2, 1.5, -3.0);
+  for (const [x, z] of [[-.85, -3.65], [3.25, -3.65], [-.85, -2.4], [3.25, -2.4]]) box(.12, 1.5, .12, dark, x, .75, z);
+  box(.1, .9, 1.5, M('#d8bd9a'), -.4, .9, -3.0);                      // drawer side panel
+  // chair
+  const chair = new THREE.Group(); scene.add(chair); chair.position.set(1.2, 0, -1.7);
+  cyl(.5, .5, .06, dark, 0, .08, 0, chair, 5); cyl(.06, .06, .6, metal, 0, .4, 0, chair);
+  box(1.0, .18, 1.0, M('#4b5262'), 0, .85, 0, chair); box(1.0, 1.1, .16, M('#4b5262'), 0, 1.4, .46, chair);
+  // monitors
+  const screenCv = document.createElement('canvas'); screenCv.width = 512; screenCv.height = 288;
+  const sctx = screenCv.getContext('2d'); const screenTex = new THREE.CanvasTexture(screenCv); screenTex.encoding = THREE.sRGBEncoding;
+  const screenMat = new THREE.MeshBasicMaterial({ map: screenTex });
+  function monitor(x, ry) {
+    const g = new THREE.Group(); g.position.set(x, 1.57, -3.35); g.rotation.y = ry; scene.add(g);
+    box(.5, .05, .3, dark, 0, 0, 0, g); box(.08, .5, .08, dark, 0, .27, 0, g);
+    box(1.9, 1.1, .08, dark, 0, .98, 0, g);
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.0), screenMat); s.position.set(0, .98, .045); g.add(s);
+    return { g, s };
+  }
+  const mainMon = monitor(.55, 0.12);
+  const sideMon = monitor(2.45, -0.18);
+  // second monitor shows a simple static chart
+  const sideCv = document.createElement('canvas'); sideCv.width = 256; sideCv.height = 144;
+  const sideTex = new THREE.CanvasTexture(sideCv); sideTex.encoding = THREE.sRGBEncoding;
+  sideMon.s.material = new THREE.MeshBasicMaterial({ map: sideTex });
+  // keyboard, mouse, mug, phone, plant, lamp
+  box(1.1, .05, .36, white, 1.0, 1.6, -2.55); box(.16, .05, .24, white, 1.85, 1.6, -2.55);
+  const mug = cyl(.15, .13, .26, M('#ffffff'), 2.75, 1.7, -2.6); cyl(.12, .12, .02, M('#6b3f26'), 2.75, 1.82, -2.6).castShadow = false;
+  box(.28, .04, .5, dark, .15, 1.59, -2.5).rotation.y = .5;            // notebook
+  const phone = box(.32, .04, .62, M('#101216', { roughness: .2 }), 3.1, 1.59, -2.95); phone.rotation.y = -.45;
+  const pscr = new THREE.Mesh(new THREE.PlaneGeometry(.26, .56), new THREE.MeshBasicMaterial({ color: ACC }));
+  pscr.rotation.x = -Math.PI / 2; pscr.position.set(0, .025, 0); phone.add(pscr);
+  // plant
+  cyl(.28, .22, .5, M('#ffffff'), -.2, 1.82, -3.5); const leaf = M('#3f9d68');
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const l = sph(.2, leaf, -.2 + Math.cos(a) * .22, 2.25 + (i % 2) * .15, -3.5 + Math.sin(a) * .22); l.scale.set(1, 1.7, 1); }
+  // desk lamp
+  const lampG = new THREE.Group(); lampG.position.set(3.65, 1.57, -3.45); scene.add(lampG);
+  cyl(.2, .22, .05, dark, 0, 0, 0, lampG); cyl(.025, .025, .8, dark, 0, .42, 0, lampG);
+  const shade = cyl(.1, .24, .26, M('#ffffff', { emissive: '#ffd9a0', emissiveIntensity: 0 }), -.1, .9, .05, lampG); shade.rotation.z = .35;
+  const lampLight = new THREE.PointLight('#ffcf8a', 0, 9, 2); lampLight.position.set(3.5, 2.4, -3.0); scene.add(lampLight);
+  // shelf + books on the left wall
+  box(.4, .08, 3.0, white, -3.8, 2.2, 0); box(.4, .08, 3.0, white, -3.8, 3.2, 0);
+  const bookCols = ['#2f6df6', '#f2b84b', '#e2574c', '#3f9d68', '#8e6bd6', '#2a2e36'];
+  for (let i = 0; i < 11; i++) box(.28, .5 + (i % 3) * .1, .16, M(bookCols[i % 6]), -3.8, 2.5 + (i % 3) * .05, -1.3 + i * .22);
+  for (let i = 0; i < 6; i++) box(.28, .35, .2, M(bookCols[(i + 2) % 6]), -3.8, 3.42, .2 + i * .24);
+  cyl(.2, .16, .3, M('#ffffff'), -3.8, 3.4, -1.3); sph(.18, leaf, -3.8, 3.72, -1.3);
+  // poster (About) on the left wall
+  const poster = new THREE.Group(); poster.position.set(-3.95, 2.55, 2.6); poster.rotation.y = Math.PI / 2; scene.add(poster);
+  box(1.3, 1.7, .06, white, 0, 0, 0, poster);
+  const postCv = document.createElement('canvas'); postCv.width = 260; postCv.height = 340; const pc = postCv.getContext('2d');
+  pc.fillStyle = '#fff'; pc.fillRect(0, 0, 260, 340); pc.fillStyle = ACC; pc.fillRect(26, 26, 208, 150);
+  pc.fillStyle = '#fff'; pc.beginPath(); pc.arc(130, 102, 38, 0, 7); pc.fill();
+  pc.fillStyle = '#16181d'; pc.font = '700 30px sans-serif'; pc.fillText('hello.', 26, 230);
+  pc.fillStyle = '#6b7280'; pc.font = '16px sans-serif'; pc.fillText('about me', 26, 262); pc.fillRect(26, 290, 80, 6);
+  const post = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.5), new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(postCv), { encoding: THREE.sRGBEncoding }) }));
+  post.position.z = .04; poster.add(post);
+  // floor lamp + small plant in the corner
+  cyl(.04, .04, 2.2, dark, -3.4, 1.1, 3.2); sph(.3, M('#ffffff', { emissive: '#ffe0b0', emissiveIntensity: .05 }), -3.4, 2.3, 3.2);
+  cyl(.38, .3, .6, M('#ffffff'), -3.0, .3, -3.4); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28; const l = sph(.22, leaf, -3.0 + Math.cos(a) * .3, .95 + (i % 3) * .2, -3.4 + Math.sin(a) * .3); l.scale.set(1, 1.8, 1); }
+
+  // ---------- the tiny person at the desk: soft, rounded forms (front is -z)
+  const me = new THREE.Group(); me.position.set(1.2, 0, -1.7); scene.add(me);
+  const skin = M('#e9ad86', { roughness: .55 }), shirt = M(ACC, { roughness: .8 }), pants = M('#262b36', { roughness: .85 }), shoe = M('#15171c', { roughness: .5 }), hairM = M('#2a1d15', { roughness: .7 });
+  function ell(r, sx, sy, sz, mat, x, y, z, parent) { const m = sph(r, mat, x, y, z, parent); m.scale.set(sx, sy, sz); m.receiveShadow = true; return m; }
+  // legs: thighs along the seat, shins down, shoes
+  for (const sx of [-1, 1]) {
+    const th = cyl(.135, .125, .66, pants, sx * .16, 1.02, -.28, me, 20); th.rotation.x = Math.PI / 2;
+    ell(.135, 1, 1, 1, pants, sx * .16, 1.02, .05, me);
+    cyl(.115, .095, .86, pants, sx * .16, .58, -.62, me, 20); ell(.12, 1, 1, 1, pants, sx * .16, 1.0, -.62, me);
+    ell(.13, 1, .55, 1.7, shoe, sx * .16, .14, -.7, me);
+  }
+  ell(.22, 1.5, .8, 1.5, pants, 0, 1.03, 0, me);                                  // hips
+  const torso = ell(.42, 1, 1.15, .8, shirt, 0, 1.66, .1, me);                    // chest
+  ell(.34, 1.1, .9, .85, shirt, 0, 1.3, .1, me);                                  // belly
+  ell(.2, 1, 1, 1, shirt, -.4, 1.98, .1, me); ell(.2, 1, 1, 1, shirt, .4, 1.98, .1, me);   // shoulders
+  cyl(.09, .1, .2, skin, 0, 2.17, .1, me, 16);                                    // neck
+  const headG = new THREE.Group(); headG.position.set(0, 2.44, .1); me.add(headG);
+  ell(.3, 1, 1.08, 1.02, skin, 0, 0, 0, headG);
+  // curly hair: many small spheres on the top and back of the head
+  let seed = 7; const rnd01 = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 46; i++) {
+    const th = rnd01() * Math.PI * 2, ph = Math.acos(1 - rnd01() * 1.25), R = .32;           // upper cap
+    const x = Math.sin(ph) * Math.cos(th) * R, y = Math.cos(ph) * R * 1.05 + .02, z = Math.sin(ph) * Math.sin(th) * R;
+    if (z < -.17 && y < .2) continue;                                                      // keep the face clear
+    sph(.085 + rnd01() * .05, hairM, x, y, z + .03, headG);
+  }
+  for (const [x, y, z] of [[-.16, .26, -.2], [0, .3, -.19], [.16, .26, -.2], [-.26, .15, -.1], [.26, .15, -.1]]) sph(.085, hairM, x, y, z, headG);   // fringe
+  const eyeW = M('#ffffff', { roughness: .35 }), eyeD = M('#1b1410', { roughness: .25 }), blinkers = [];
+  for (const sx of [-1, 1]) {
+    const w = sph(.058, eyeW, sx * .11, .03, -.272, headG); w.scale.set(1, 1.05, .6); blinkers.push(w);
+    sph(.03, eyeD, sx * .11, .03, -.303, headG);
+    const br = box(.14, .026, .03, hairM, sx * .11, .125, -.268, headG); br.rotation.z = sx * -.12; br.castShadow = false;
+    ell(.045, .8, 1.2, .7, skin, sx * .3, -.01, .02, headG);                              // ears
+  }
+  ell(.05, 1, 1.1, 1, M('#dc9a76', { roughness: .5 }), 0, -.04, -.3, headG);                // nose
+  const mouth = box(.12, .022, .03, M('#a8493f'), 0, -.14, -.268, headG); mouth.castShadow = false;
+  for (let i = 0; i < 16; i++) { const a2 = (i / 15) * Math.PI; sph(.055, hairM, Math.cos(a2) * .22, -.12 - Math.sin(a2) * .1, -.2 + (Math.sin(a2) * .05), headG); }   // short beard
+  const armL = new THREE.Group(), armR = new THREE.Group();
+  armL.position.set(-.44, 1.97, .1); armR.position.set(.44, 1.97, .1); me.add(armL); me.add(armR);
+  function arm(g) {
+    const up = cyl(.09, .08, .75, shirt, 0, -.34, -.1, g, 16); up.rotation.x = -.7;
+    const fa = cyl(.075, .065, .5, skin, 0, -.62, -.52, g, 16); fa.rotation.x = -1.4;
+    const hand = sph(.085, skin, 0, .26, 0, fa); hand.scale.set(1, 1.1, .9);
+    return fa;
+  }
+  const forearmL = arm(armL), forearmR = arm(armR);
+
+  // steam above the mug
+  const steam = [];
+  for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 })); scene.add(s); steam.push(s); }
+
+  // ---------- a small dog you can pet
+  const dog = new THREE.Group(); dog.position.set(3.0, 0, -.2); dog.rotation.y = Math.PI * .82; scene.add(dog);
+  const fur = M('#f3ece0'), patch = M('#8a5a3c');
+  box(.95, .36, .42, fur, 0, .38, 0, dog); box(.4, .37, .43, patch, -.15, .39, 0, dog);
+  const dogHead = new THREE.Group(); dogHead.position.set(.55, .62, 0); dog.add(dogHead);
+  sph(.23, fur, 0, 0, 0, dogHead); box(.2, .14, .2, fur, .18, -.06, 0, dogHead);
+  sph(.045, dark, .3, -.02, 0, dogHead); sph(.03, dark, .12, .08, .11, dogHead); sph(.03, dark, .12, .08, -.11, dogHead);
+  box(.12, .26, .08, patch, -.02, .0, .22, dogHead).rotation.x = .5; box(.12, .26, .08, patch, -.02, .0, -.22, dogHead).rotation.x = -.5;
+  for (const [lx, lz] of [[-.32, -.15], [-.32, .15], [.32, -.15], [.32, .15]]) box(.12, .26, .12, fur, lx, .13, lz, dog);
+  const tail = new THREE.Group(); tail.position.set(-.5, .5, 0); dog.add(tail); box(.38, .08, .08, fur, -.17, .06, 0, tail).rotation.z = .5;
+  const hearts = []; for (let i = 0; i < 5; i++) { const h = sph(.07, new THREE.MeshBasicMaterial({ color: '#ff6b8b', transparent: true, opacity: 0 }), 0, 0, 0); hearts.push(h); }
+  let petT = -99;
+
+  // ---------- project props: shopping bags, a spinning 3D cube on a turntable
+  const bag = new THREE.Group(); bag.position.set(-1.9, 0, 1.6); scene.add(bag);
+  box(.62, .75, .36, M('#f2b84b'), 0, .38, 0, bag); box(.5, .5, .3, M('#e2574c'), .5, .25, .25, bag);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(.14, .02, 8, 20, Math.PI), M('#8a5a3c')); handle.position.set(0, .78, .19); bag.add(handle);
+  const turntable = new THREE.Group(); turntable.position.set(-1.6, 0, -2.8); scene.add(turntable);
+  cyl(.55, .6, .14, dark, 0, .07, 0, turntable); cyl(.5, .5, .04, M('#ffffff'), 0, .16, 0, turntable);
+  const cube = new THREE.Mesh(new THREE.IcosahedronGeometry(.34, 0), new THREE.MeshStandardMaterial({ color: ACC, flatShading: true, roughness: .35, metalness: .2 })); cube.position.set(0, .85, 0); cube.castShadow = true; turntable.add(cube);
+  const cubeWire = new THREE.Mesh(new THREE.IcosahedronGeometry(.46, 1), new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true, transparent: true, opacity: .35 })); cubeWire.position.copy(cube.position); turntable.add(cubeWire);
+
+  const faceLight = new THREE.PointLight('#ffcf9a', 0, 9, 2); faceLight.position.set(3.6, 3.2, .4); scene.add(faceLight);
+  // ---------- lights
+  const hemi = new THREE.HemisphereLight('#ffffff', '#c8b9a3', .5); scene.add(hemi);
+  const amb = new THREE.AmbientLight('#ffffff', .3); scene.add(amb);
+  const sun = new THREE.DirectionalLight('#fff4e0', 1); sun.castShadow = true;
+  sun.shadow.mapSize.set(location.search.indexOf('shot=1') > -1 ? 1024 : 4096, location.search.indexOf('shot=1') > -1 ? 1024 : 4096); const sc = sun.shadow.camera; sc.left = -7; sc.right = 7; sc.top = 7; sc.bottom = -7; sc.near = .5; sc.far = 40; sun.shadow.bias = -.0004; sun.shadow.normalBias = .05;
+  scene.add(sun); scene.add(sun.target);
+
+  // ---------- hotspots
+  const spots = [];
+  function hotspot(id, label, pos, r) {
+    const g = new THREE.Group(); g.position.copy(pos); scene.add(g);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.13, .19, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .95, depthTest: false }));
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(.1, 24), new THREE.MeshBasicMaterial({ color: ACC, depthTest: false }));
+    ring.renderOrder = 10; dot.renderOrder = 11; g.add(ring); g.add(dot);
+    const hit = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), new THREE.MeshBasicMaterial({ visible: false })); hit.userData.id = id; g.add(hit);
+    const s = { id, label, g, hit, ring, dot, hover: 0 }; spots.push(s); return s;
+  }
+  hotspot('desk', 'Meet me', new THREE.Vector3(.55, 3.15, -3.2), .9);
+  hotspot('dog', 'Pet the dog', new THREE.Vector3(3.0, 1.0, -.2), .6);
+  const FOC = {
+    bag:     { p: new THREE.Vector3(-1.7, .7, 1.7),  z: 2.6, e: .7, hs: new THREE.Vector3(-1.9, 1.25, 1.6) },
+    shelf:   { p: new THREE.Vector3(-3.8, 2.8, -.1), z: 1.9, e: .8, hs: new THREE.Vector3(-3.7, 3.9, -.5) },
+    cube:    { p: new THREE.Vector3(-1.6, .9, -2.8), z: 2.6, e: .7, hs: new THREE.Vector3(-1.6, 1.7, -2.8) },
+    monitor: { p: new THREE.Vector3(2.0, 2.5, -3.3), z: 2.0, e: .7, hs: new THREE.Vector3(2.45, 3.1, -3.2) }
+  };
+  const PROJ = (C.projects || []), FKEYS = ['bag', 'shelf', 'cube', 'monitor'];
+  PROJ.forEach((p, i) => { if (!FOC[p.focus]) p.focus = FKEYS[i % FKEYS.length]; });
+  const seen = {}; PROJ.forEach((p, i) => { if (!seen[p.focus]) { seen[p.focus] = 1; hotspot('proj' + i, p.name, FOC[p.focus].hs, .6); } });
+  hotspot('contact', 'Contact', new THREE.Vector3(3.1, 1.95, -2.95), .55);
+  hotspot('about', 'About', new THREE.Vector3(-3.7, 2.55, 2.6), .9);
+
+  // ---------- time of day
+  const K = [ // hour, skyTop, skyBottom, ambient, ambI, sun, sunI, lamp, hemiI
+    [0,  '#070b1d', '#17214a', '#7d8cff', .30, '#9db0ff', .35, 1.0, .25],
+    [5,  '#0f1a3d', '#3a3a70', '#8a8fe0', .32, '#a9b4ff', .30, 1.0, .28],
+    [6.5, '#ff9a6a', '#ffd9a6', '#ffc9a0', .38, '#ffae7a', .65, .4, .40],
+    [9,  '#6fb6ff', '#cfe9ff', '#ffffff', .34, '#fff3dc', 1.05, 0, .55],
+    [13, '#4aa3ff', '#bfe3ff', '#ffffff', .34, '#ffffff', 1.15, 0, .60],
+    [17, '#6aa8f0', '#ffe3b8', '#fff0dc', .34, '#ffe0b0', .95, 0, .52],
+    [19, '#ff7a5c', '#ffc27a', '#ffb89a', .36, '#ff9a66', .55, .6, .40],
+    [20.5, '#2a2a66', '#8a4a7a', '#8d86d8', .32, '#9aa4ff', .35, 1.0, .30],
+    [24, '#070b1d', '#17214a', '#7d8cff', .30, '#9db0ff', .35, 1.0, .25]
+  ];
+  const tmp = new THREE.Color(), tmp2 = new THREE.Color();
+  function lerpCol(a, b, t) { tmp.set(a); tmp2.set(b); return tmp.lerp(tmp2, t).getStyle(); }
+  function keyAt(h) {
+    let i = 0; while (i < K.length - 2 && h > K[i + 1][0]) i++;
+    const a = K[i], b = K[i + 1], t = Math.min(1, Math.max(0, (h - a[0]) / (b[0] - a[0])));
+    const L = (x, y) => x + (y - x) * t;
+    return { top: lerpCol(a[1], b[1], t), bot: lerpCol(a[2], b[2], t), amb: lerpCol(a[3], b[3], t), ambI: L(a[4], b[4]), sun: lerpCol(a[5], b[5], t), sunI: L(a[6], b[6]), lamp: L(a[7], b[7]), hemi: L(a[8], b[8]) };
+  }
+  let lastSky = -99;
+  function applyTime(h) {
+    const k = keyAt(h);
+    amb.color.set(k.amb); amb.intensity = k.ambI * .35; sun.color.set(k.sun); sun.intensity = k.sunI * .5; hemi.intensity = k.hemi * .45;
+    lampLight.intensity = k.lamp * 3.2; shade.material.emissiveIntensity = k.lamp * 1.1;
+    const night = h < 6 || h > 19.5; const a = ((night ? (h + 12) % 24 : h) - 6) / 13 * Math.PI;
+    sun.position.set(-Math.cos(a) * 9 + 2, Math.max(Math.sin(a) * 11, 3.5), 5); sun.target.position.set(0, 0, -1);
+    scene.background = new THREE.Color(k.top).multiplyScalar(.35);
+    if (Math.abs(h - lastSky) > .02) { drawSky(h, k, night); lastSky = h; }
+  }
+  const stars = Array.from({ length: 40 }, () => [Math.random() * 512, Math.random() * 200, Math.random() * 1.4 + .4]);
+  function drawSky(h, k, night) {
+    const g = skyCtx.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, k.top); g.addColorStop(1, k.bot);
+    skyCtx.fillStyle = g; skyCtx.fillRect(0, 0, 512, 320);
+    if (h < 6.5 || h > 19) { skyCtx.fillStyle = 'rgba(255,255,255,.85)'; stars.forEach(s => { skyCtx.beginPath(); skyCtx.arc(s[0], s[1], s[2], 0, 7); skyCtx.fill(); }); }
+    const p = night ? ((h + 12) % 24 - 6) / 13 : (h - 6) / 13; const x = 40 + p * 432, y = 260 - Math.sin(p * Math.PI) * 190;
+    skyCtx.fillStyle = night ? '#f4f1e6' : '#fff2b8'; skyCtx.shadowColor = night ? '#cfd8ff' : '#ffd070'; skyCtx.shadowBlur = 28;
+    skyCtx.beginPath(); skyCtx.arc(x, y, night ? 18 : 24, 0, 7); skyCtx.fill(); skyCtx.shadowBlur = 0;
+    skyCtx.fillStyle = night ? '#0b0f22' : '#7f93ad';                                     // skyline
+    [[0, 70, 60], [60, 120, 50], [120, 90, 70], [200, 140, 40], [250, 100, 80], [340, 130, 60], [410, 80, 50], [460, 110, 60]].forEach(b => skyCtx.fillRect(b[0], 320 - b[1], b[2], b[1]));
+    if (night) { skyCtx.fillStyle = '#ffd98a'; for (let i = 0; i < 38; i++) skyCtx.fillRect((i * 83) % 500 + 6, 320 - 20 - ((i * 47) % 100), 4, 5); }
+    skyTex.needsUpdate = true;
+  }
+
+  // ---------- screens: tiny live "code"
+  const codeLines = ['class Portfolio {', '  String name = "' + (C.name || 'You') + '";', '  void hire() {', '    if (impressed) call();', '  }', '}'];
+  function drawScreens(t) {
+    sctx.fillStyle = '#10141c'; sctx.fillRect(0, 0, 512, 288);
+    sctx.fillStyle = ACC; sctx.fillRect(0, 0, 512, 30); sctx.fillStyle = '#fff'; sctx.font = '600 15px monospace'; sctx.fillText('● ● ●   ' + (C.name || 'portfolio') + '.java', 14, 20);
+    sctx.font = '20px monospace';
+    codeLines.forEach((l, i) => { sctx.fillStyle = i % 3 === 0 ? '#7fb1ff' : (i % 3 === 1 ? '#a8e6a1' : '#f2d28b'); sctx.fillText(l, 22, 66 + i * 30); });
+    if (Math.floor(t * 2) % 2 === 0) { sctx.fillStyle = '#fff'; sctx.fillRect(250, 128, 11, 22); }
+    screenTex.needsUpdate = true;
+    const q = sideCv.getContext('2d'); q.fillStyle = '#10141c'; q.fillRect(0, 0, 256, 144);
+    for (let i = 0; i < 9; i++) { const v = 24 + (Math.sin(t * .8 + i * .9) * .5 + .5) * 80; q.fillStyle = i % 2 ? ACC : '#7fb1ff'; q.fillRect(20 + i * 24, 128 - v, 16, v); }
+    sideTex.needsUpdate = true;
+  }
+
+  // ---------- time control (real time by default)
+  const slider = document.getElementById('slider'), clk = document.getElementById('clk');
+  let hour = 12, live = true, manual = false;
+  function nowHour() { const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }
+  function fmt(h) { const hh = Math.floor(h) % 24, mm = Math.floor((h % 1) * 60); return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); }
+  function setHour(h, fromUser) { hour = h; slider.value = h; clk.textContent = fmt(h); applyTime(h); }
+  slider.addEventListener('input', () => { live = false; manual = true; setHour(parseFloat(slider.value)); });
+  document.getElementById('now').addEventListener('click', () => { live = true; manual = false; setHour(nowHour()); });
+  const qs = new URLSearchParams(location.search); if (qs.has('t')) { live = false; setHour(parseFloat(qs.get('t'))); } else setHour(nowHour());
+
+  // ---------- panels
+  const panel = document.getElementById('panel'), card = document.getElementById('card');
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function link(text, href, primary) { const a = el('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; const b = el('button', 'btn' + (primary ? ' primary' : ''), text); a.appendChild(b); return a; }
+  function openPanel(id, arg) {
+    card.replaceChildren(); card.classList.toggle('wide', id === 'cv');
+    const x = el('button', 'btn close', '✕'); x.setAttribute('aria-label', 'Close'); x.onclick = closePanel; card.appendChild(x);
+    if (id === 'cv') {
+      const d = C.cv || {}, k = C.contact || {};
+      card.append(el('h2', '', (C.name || '') + (C.location ? ' · ' + C.location : '')), el('p', 'bio', C.bio || C.tagline || ''));
+      const ln = el('div', 'linksline'); ln.style.margin = '10px 0 14px';
+      const L = (t, u) => { if (u) { const a = el('a', '', t + ' ↗'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; ln.appendChild(a); } };
+      L('my cv', d.file); L('github', k.github); L('linkedin', k.linkedin); L('instagram', k.instagram);
+      if (ln.children.length) card.appendChild(ln);
+      const hl = d.highlights || []; if (hl.length) { const ul = el('ul'); hl.forEach(t => ul.appendChild(el('li', '', t))); card.appendChild(ul); }
+      (C.projects || []).forEach(p => {
+        const r = el('div', 'proj'); r.appendChild(el('span', 'ic', p.icon || '•'));
+        { const a = el('a', 'nm', p.name); a.href = '#'; a.title = 'See it in the room'; a.onclick = ev => { ev.preventDefault(); closePanel(); enterProject(PROJ.indexOf(p)); }; r.appendChild(a); }
+        r.appendChild(el('span', 'ds', p.desc || ''));
+        const tg = el('span', 'tg'); (p.url ? [{ label: 'open', url: p.url }] : []).concat(p.tags || []).forEach(t => { const a = el('a', '', t.label + ' ↗'); a.href = t.url; a.target = '_blank'; a.rel = 'noopener'; tg.appendChild(a); }); r.appendChild(tg);
+        card.appendChild(r);
+      });
+    } else if (id === 'shots') {
+      const p = PROJ[arg] || {}; card.append(el('h2', '', p.name || 'Screens'), el('p', 'sub', p.desc || ''));
+      const g = el('div', 'shots'); (p.images || []).forEach(u => { const im = el('img'); im.src = u; im.alt = (p.name || '') + ' screenshot'; im.loading = 'lazy'; g.appendChild(im); }); card.appendChild(g); card.classList.add('wide');
+    } else if (id === 'contact') {
+      const d = C.contact || {}; card.append(el('h2', '', d.title || 'Say hello'), el('p', 'sub', d.message || ''));
+      const row = el('div', 'links');
+      if (d.email) row.appendChild(link('Email', 'mailto:' + d.email, true));
+      if (d.linkedin) row.appendChild(link('LinkedIn', d.linkedin));
+      if (d.github) row.appendChild(link('GitHub', d.github));
+      if (d.instagram) row.appendChild(link('Instagram', d.instagram));
+      if (!row.children.length) row.appendChild(el('p', 'sub', 'Add your links in config.js'));
+      card.appendChild(row);
+    } else {
+      const d = C.about || {}; card.append(el('h2', '', d.title || 'About'), el('p', 'sub', (C.role || '') + (C.location ? ' · ' + C.location : '')), el('p', '', d.text || C.tagline || ''));
+    }
+    panel.classList.add('open'); x.focus();
+  }
+  function closePanel() { panel.classList.remove('open'); }
+  panel.addEventListener('pointerdown', e => { if (e.target === panel) closePanel(); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+  document.getElementById('b-cv').onclick = () => openPanel('cv'); document.getElementById('b-contact').onclick = () => openPanel('contact');
+
+  // ---------- pointer: hover, click, drag-to-look
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); const tip = document.getElementById('tip');
+  let down = null, moved = 0, hovered = null;
+  function pick(cx, cy) {
+    if (deskGoal || projIdx >= 0) return null;
+    ptr.set(cx / window.innerWidth * 2 - 1, -(cy / window.innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera);
+    const hits = ray.intersectObjects(spots.map(s => s.hit)); return hits.length ? spots.find(s => s.hit === hits[0].object) : null;
+  }
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, yaw: yawTarget }; moved = 0; });
+  window.addEventListener('pointermove', e => {
+    if (down) { const dx = e.clientX - down.x; moved = Math.max(moved, Math.abs(dx) + Math.abs(e.clientY - down.y)); yawTarget = Math.max(-.4, Math.min(.4, down.yaw - dx * .0022)); }
+    else { hovered = pick(e.clientX, e.clientY); canvas.style.cursor = hovered ? 'pointer' : 'grab'; tip.textContent = hovered ? hovered.label : ''; tip.style.opacity = hovered ? 1 : 0; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; }
+  });
+  window.addEventListener('pointerup', e => { if (down && moved < 6) { const s = pick(e.clientX, e.clientY); if (s) activate(s.id); } down = null; });
+  if (qs.has('open')) openPanel(qs.get('open'));
+  setTimeout(() => { if (qs.get('mode') === 'desk') enterDesk(true); if (qs.has('proj')) enterProject(parseInt(qs.get('proj'), 10), true); }, 0);
+  setTimeout(() => { const h = document.getElementById('hint'); h.style.opacity = 0; }, 6000);
+
+  // ---------- desk close-up: bubbles, buttons
+  const bubble = document.getElementById('bubble'), toast = document.getElementById('toast'), deskbtns = document.getElementById('deskbtns');
+  const LN = Object.assign({ greeting: ['hi. you found my desk.'], idle: ['compiling… or procrastinating.'], poke: ['hey!'], coffee: ['thanks, I needed that.'] }, C.lines || {});
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  let sipStart = -99, pokeT = -99, bubbleUntil = 0, nextIdle = 0;
+  const nowMs = () => performance.now();
+  function say(text, ms) { bubble.textContent = text; bubble.classList.add('show'); bubbleUntil = nowMs() + (ms || 3800); nextIdle = bubbleUntil + 2500 + Math.random() * 2500; }
+  function showToast(t) { toast.textContent = t; toast.classList.add('show'); clearTimeout(showToast.h); showToast.h = setTimeout(() => toast.classList.remove('show'), 1800); }
+  document.getElementById('deskname').textContent = C.name || 'Your Name';
+  function btn(text, cls, fn) { const b = el('button', 'btn ' + (cls || ''), text); b.onclick = fn; deskbtns.appendChild(b); return b; }
+  btn('see my cv', 'light', () => openPanel('cv'));
+  btn('poke', '', () => { pokeT = clock.elapsedTime; say(rnd(LN.poke)); });
+  btn('bring coffee', '', () => { sipStart = clock.elapsedTime; say(rnd(LN.coffee), 4200); });
+  if ((C.contact || {}).email) { const a = el('a'); a.href = 'mailto:' + C.contact.email; const b = el('button', 'btn', 'email ↗'); a.appendChild(b); deskbtns.appendChild(a); }
+  function enterDesk(instant) { projIdx = -1; document.body.classList.remove('proj'); deskGoal = 1; if (instant) deskT = 1; document.body.classList.add('desk'); setView(FOCUS, 2.25, .4, instant); setTimeout(() => say(rnd(LN.greeting)), instant ? 200 : 700); }
+  function leaveDesk() { deskGoal = 0; document.body.classList.remove('desk'); bubble.classList.remove('show'); setView(LOOK, 1, 1); }
+  const pbtns = document.getElementById('pbtns');
+  function enterProject(i, instant) {
+    const n = PROJ.length; if (!n) return; i = ((i % n) + n) % n; const p = PROJ[i], f = FOC[p.focus];
+    deskGoal = 0; document.body.classList.remove('desk'); bubble.classList.remove('show'); projIdx = i; document.body.classList.add('proj');
+    document.getElementById('pname').textContent = p.name; document.getElementById('pdesc').textContent = p.desc || '';
+    document.getElementById('pcount').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
+    pbtns.replaceChildren(); const mk = (t, cls, fn) => { const b = el('button', 'btn ' + (cls || ''), t); b.onclick = fn; pbtns.appendChild(b); };
+    const ext = (t, u, cls) => { const a = el('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(el('button', 'btn ' + (cls || ''), t + ' ↗')); pbtns.appendChild(a); };
+    if ((p.images || []).length) mk('see the screens', 'light', () => openPanel('shots', i));
+    if (p.url) ext('open project', p.url, (p.images || []).length ? '' : 'light');
+    (p.tags || []).forEach(t => ext(t.label, t.url));
+    setView(f.p, f.z, f.e, instant);
+  }
+  function leaveProject() { projIdx = -1; document.body.classList.remove('proj'); setView(LOOK, 1, 1); }
+  document.getElementById('pback').onclick = leaveProject; document.getElementById('pall').onclick = () => openPanel('cv');
+  document.getElementById('pprev').onclick = () => enterProject(projIdx - 1); document.getElementById('pnext').onclick = () => enterProject(projIdx + 1);
+  document.getElementById('deskback').onclick = leaveDesk; document.getElementById('deskall').onclick = () => openPanel('cv');
+  function activate(id) {
+    if (id === 'desk') enterDesk(); else if (id.indexOf('proj') === 0) enterProject(parseInt(id.slice(4), 10)); else if (id === 'dog') { petT = clock.elapsedTime; showToast(rnd(C.dogLines || ['good dog ♥', 'who is a good dog? you are.'])); } else openPanel(id);
+  }
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.classList.contains('open')) { if (projIdx >= 0) leaveProject(); else if (deskGoal) leaveDesk(); } });
+  document.getElementById('b-cv').onclick = () => openPanel('cv');
+
+  // ---------- animate
+  const clock = new THREE.Clock(); let acc = 0, sip = 0, shotN = 0;
+  function frame() {
+    const dt = Math.min(clock.getDelta(), .1), t = clock.elapsedTime;
+    deskT += (deskGoal - deskT) * Math.min(1, dt * 3.2); const E = ease(deskT); me.rotation.y = chair.rotation.y = -2.356 * E; faceLight.intensity = E * 1.4;
+    if (live && !manual) { acc += dt; if (acc > 20) { acc = 0; setHour(nowHour()); } }
+    yaw += (yawTarget - yaw) * Math.min(1, dt * 6);
+    const kk = Math.min(1, dt * 3.4); curLook.lerp(tLook, kk); curZoom += (tZoom - curZoom) * kk; curElev += (tElev - curElev) * kk; placeCamera();
+    cube.rotation.y += dt * .9; cube.rotation.x += dt * .35; cubeWire.rotation.y -= dt * .5; cube.position.y = cubeWire.position.y = .85 + Math.sin(t * 1.4) * .05; handle.rotation.z = Math.sin(t * 1.2) * .05;
+    // typing + a coffee sip every ~12 s
+    const forced = t - sipStart < 2.0, cyc = t % 12, sipping = forced || (cyc > 9.2 && cyc < 11.2);
+    const type = Math.sin(t * 14) * .06 * (1 - E);
+    forearmL.rotation.x = -1.4 + (sipping ? 0 : type); armL.rotation.x = sipping ? 0 : Math.sin(t * 11) * .03;
+    if (sipping) { const p = Math.sin(((forced ? t - sipStart : cyc - 9.2)) / 2 * Math.PI); armR.rotation.x = -p * .9; headG.rotation.x = -p * .12; }
+    else { armR.rotation.x = Math.sin(t * 12 + 1) * .03; headG.rotation.x = 0; forearmR.rotation.x = -1.4 + Math.sin(t * 13) * .06; }
+    headG.rotation.y = Math.sin(t * .5) * .08; torso.scale.y = 1.15 + Math.sin(t * 1.6) * .014;
+    steam.forEach((s, i) => { const p = ((t * .35 + i / steam.length) % 1); s.position.set(2.75 + Math.sin(t + i) * .04, 1.9 + p * .5, -2.6); s.material.opacity = Math.sin(p * Math.PI) * .35; s.scale.setScalar(1 + p * 1.4); });
+    spots.forEach(s => { s.g.visible = deskGoal === 0 && projIdx < 0; const pulse = 1 + Math.sin(t * 3 + s.g.id) * .12; s.hover += ((hovered === s ? 1 : 0) - s.hover) * Math.min(1, dt * 10); const sc2 = pulse + s.hover * .35; s.g.scale.setScalar(sc2); s.g.quaternion.copy(camera.quaternion); });
+    // poke hop, blink, dog tail and hearts
+    const pk = t - pokeT; me.position.y = pk < .6 ? Math.max(0, Math.sin(pk * 5.2)) * .12 : 0; if (pk < .6) headG.rotation.z = Math.sin(pk * 16) * .1; else headG.rotation.z = 0;
+    const bl = (t % 4.5) < .12 ? .1 : 1; blinkers.forEach(b => b.scale.y = 1.05 * bl);
+    const pet = t - petT; tail.rotation.y = Math.sin(t * (pet < 2.2 ? 22 : 4)) * (pet < 2.2 ? .6 : .25); dogHead.rotation.z = pet < 2.2 ? -.15 : 0;
+    hearts.forEach((h, i) => { const q = (pet - i * .25) / 1.6; if (q > 0 && q < 1) { h.position.set(3.2 + Math.sin(i * 2 + q * 4) * .15, 1.0 + q * 1.1, -.2 + (i - 2) * .06); h.material.opacity = 1 - q; } else h.material.opacity = 0; });
+    // speech bubble follows the head, idle lines now and then
+    if (deskGoal && deskT > .85) {
+      const v = new THREE.Vector3(); headG.getWorldPosition(v); v.project(camera);
+      const bx = (v.x * .5 + .5) * innerWidth, by = (-v.y * .5 + .5) * innerHeight;
+      bubble.style.left = Math.min(innerWidth - bubble.offsetWidth - 12, bx + innerHeight * .1) + 'px'; bubble.style.top = Math.max(70, by - innerHeight * .12) + 'px';
+      const n = nowMs(); if (n > bubbleUntil) bubble.classList.remove('show'); if (n > nextIdle && n > bubbleUntil) say(rnd(LN.idle), 3600);
+    }
+    drawScreens(t);
+    renderer.render(scene, camera); if (!(qs.has('shot') && ++shotN > 4)) requestAnimationFrame(frame);
+  }
+  frame();
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>
