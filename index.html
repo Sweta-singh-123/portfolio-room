@@ -714,11 +714,13 @@
     cx2.lineWidth = 3; cx2.lineCap = 'round'; cx2.strokeStyle = gr; cx2.beginPath(); for (let x = 0; x <= W; x += 4) { x ? cx2.lineTo(x, ys(x)) : cx2.moveTo(x, ys(x)); } cx2.stroke();
     cx2.fillStyle = 'rgba(255,255,255,.35)'; for (let k = 0; k <= 24; k++) cx2.fillRect(k / 24 * W - .5, base + 8, 1, k % 6 === 0 ? 8 : 4);
     const x = h / 24 * W, y = ys(x), night = h < 6 || h > 18.5;
-    if (night) { cx2.fillStyle = '#e9ecff'; cx2.shadowColor = '#9db0ff'; cx2.shadowBlur = 10; cx2.beginPath(); cx2.arc(x, y, 9, 0, 7); cx2.fill(); cx2.shadowBlur = 0; cx2.fillStyle = '#26307a'; cx2.beginPath(); cx2.arc(x + 4, y - 2, 8, 0, 7); cx2.fill(); }
-    else { cx2.fillStyle = '#ffd36b'; cx2.shadowColor = '#ffb74d'; cx2.shadowBlur = 14; cx2.beginPath(); cx2.arc(x, y, 8, 0, 7); cx2.fill(); cx2.shadowBlur = 0; cx2.strokeStyle = '#ffe9a8'; cx2.lineWidth = 2; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; cx2.beginPath(); cx2.moveTo(x + Math.cos(a) * 11, y + Math.sin(a) * 11); cx2.lineTo(x + Math.cos(a) * 15, y + Math.sin(a) * 15); cx2.stroke(); } }
+    cx2.shadowColor = night ? '#9db0ff' : '#ffb74d'; cx2.shadowBlur = 16; cx2.fillStyle = night ? '#d3daff' : '#ffe3a0'; cx2.beginPath(); cx2.arc(x, y, 15, 0, 7); cx2.fill(); cx2.shadowBlur = 0;
+    if (night) { cx2.fillStyle = '#26307a'; cx2.beginPath(); cx2.arc(x, y, 8, 0, 7); cx2.fill(); cx2.fillStyle = '#d3daff'; cx2.beginPath(); cx2.arc(x + 4, y - 3, 7, 0, 7); cx2.fill(); }
+    else { cx2.fillStyle = '#f29a1f'; cx2.beginPath(); cx2.arc(x, y, 6, 0, 7); cx2.fill(); cx2.strokeStyle = '#f29a1f'; cx2.lineWidth = 2; for (let k = 0; k < 8; k++) { const q = k / 8 * 6.283; cx2.beginPath(); cx2.moveTo(x + Math.cos(q) * 9, y + Math.sin(q) * 9); cx2.lineTo(x + Math.cos(q) * 12, y + Math.sin(q) * 12); cx2.stroke(); } }
   }
   function setHour(h, fromUser) { hour = h; slider.value = h; clk.textContent = fmt(h); applyTime(h); drawCurve(h); }
   playBtn.addEventListener('click', () => { playing = !playing; playBtn.textContent = playing ? '❚❚' : '▶'; if (playing) { live = false; manual = true; } });
+  document.getElementById('timebar').addEventListener('wheel', e => { e.preventDefault(); playing = false; playBtn.textContent = '▶'; live = false; manual = true; const d = (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * .01; setHour(((hour + d) % 24 + 24) % 24); }, { passive: false });
   slider.addEventListener('input', () => { playing = false; playBtn.textContent = '▶'; live = false; manual = true; setHour(parseFloat(slider.value)); });
   document.getElementById('now').addEventListener('click', () => { playing = false; playBtn.textContent = '▶'; live = true; manual = false; setHour(nowHour()); });
   const qs = new URLSearchParams(location.search); if (qs.has('t')) { live = false; setHour(parseFloat(qs.get('t'))); } else setHour(nowHour());
