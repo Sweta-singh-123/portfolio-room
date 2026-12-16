@@ -634,15 +634,15 @@
 
   // ---------- time of day
   const K = [ // hour, skyTop, skyBottom, ambient, ambI, sun, sunI, lamp, hemiI
-    [0,  '#070b1d', '#17214a', '#7d8cff', .30, '#9db0ff', .35, 1.0, .25],
-    [5,  '#0f1a3d', '#3a3a70', '#8a8fe0', .32, '#a9b4ff', .30, 1.0, .28],
+    [0,  '#070b1d', '#17214a', '#7d8cff', .15, '#9db0ff', .06, .4, .05],
+    [5,  '#0f1a3d', '#3a3a70', '#8a8fe0', .17, '#a9b4ff', .08, .4, .07],
     [6.5, '#ff9a6a', '#ffd9a6', '#ffc9a0', .38, '#ffae7a', .65, .4, .40],
     [9,  '#6fb6ff', '#cfe9ff', '#ffffff', .34, '#fff3dc', 1.05, 0, .55],
     [13, '#4aa3ff', '#bfe3ff', '#ffffff', .34, '#ffffff', 1.15, 0, .60],
     [17, '#6aa8f0', '#ffe3b8', '#fff0dc', .34, '#ffe0b0', .95, 0, .52],
-    [19, '#ff7a5c', '#ffc27a', '#ffb89a', .36, '#ff9a66', .55, .6, .40],
-    [20.5, '#2a2a66', '#8a4a7a', '#8d86d8', .32, '#9aa4ff', .35, 1.0, .30],
-    [24, '#070b1d', '#17214a', '#7d8cff', .30, '#9db0ff', .35, 1.0, .25]
+    [19, '#ff7a5c', '#ffc27a', '#ffb89a', .36, '#ff9a66', .55, .35, .40],
+    [20.5, '#2a2a66', '#8a4a7a', '#8d86d8', .2, '#9aa4ff', .2, .5, .2],
+    [24, '#070b1d', '#17214a', '#7d8cff', .15, '#9db0ff', .06, .4, .05]
   ];
   const tmp = new THREE.Color(), tmp2 = new THREE.Color();
   function lerpCol(a, b, t) { tmp.set(a); tmp2.set(b); return tmp.lerp(tmp2, t).getStyle(); }
@@ -656,7 +656,7 @@
   function applyTime(h) {
     const k = keyAt(h);
     amb.color.set(k.amb); amb.intensity = k.ambI * .35; sun.color.set(k.sun); sun.intensity = k.sunI * .5; hemi.intensity = k.hemi * .45;
-    lampLight.intensity = k.lamp * 3.2; lanM.emissiveIntensity = .15 + k.lamp * 1.0; lanLight.intensity = k.lamp * 1.6; shade.material.emissiveIntensity = k.lamp * 1.1;
+    lampLight.intensity = k.lamp * 1.5; lanM.emissiveIntensity = .15 + k.lamp * 1.0; lanLight.intensity = k.lamp * .6; shade.material.emissiveIntensity = k.lamp * 1.1;
     const night = h < 6 || h > 19.5; const a = ((night ? (h + 12) % 24 : h) - 6) / 13 * Math.PI;
     sun.position.set(-Math.cos(a) * 9 + 2, Math.max(Math.sin(a) * 11, 3.5), 5); sun.target.position.set(0, 0, -1);
     scene.background = new THREE.Color(k.top).multiplyScalar(.35);
@@ -680,7 +680,7 @@
     skyCtx.fillStyle = night ? '#241a2a' : '#7a4a2c'; skyCtx.fillRect(34, 190, 5, 130); [[36, 180, 34], [14, 200, 26], [58, 205, 26], [36, 150, 24]].forEach(([x, y, r], n) => { skyCtx.fillStyle = night ? '#2c2230' : ['#d9772f', '#c0562a', '#e8a13a', '#b8452a'][n % 4]; skyCtx.beginPath(); skyCtx.arc(x, y, r, 0, 7); skyCtx.fill(); });
     if (winImg.complete && winImg.naturalWidth) {   // optional real photo: put it at assets/window.jpg
       skyCtx.drawImage(winImg, 0, 0, 512, 320);
-      const dark = night ? .62 : dusk ? .22 : 0; if (dark) { skyCtx.fillStyle = `rgba(6,9,32,${dark})`; skyCtx.fillRect(0, 0, 512, 320); }
+      const dark = night ? .38 : dusk ? .15 : 0; if (dark) { skyCtx.fillStyle = `rgba(6,9,32,${dark})`; skyCtx.fillRect(0, 0, 512, 320); }
     }
     skyTex.needsUpdate = true;
   }
