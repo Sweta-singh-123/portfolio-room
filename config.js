@@ -24,6 +24,9 @@ window.CONFIG = {
   // Each project gets its own scene in the room. focus: 'bag' | 'shelf' | 'cube' | 'monitor'.
   // images: ['shots/home.png', ...] adds a "see the screens" gallery (put images in a shots/ folder).
   // url: adds an "open project" button. Shown in the CV panel (click "see my cv" or "all projects"). Add as many as you like.
+  // the window view (click the window in the room): a project shown like a photo viewfinder.
+  // set url to a live site and images to screenshots (['shots/a.png', ...]) to show 'open project' / 'see the app'.
+  window: { name: 'my window', desc: 'the view from my desk — it follows the time of day.', url: '', images: [] },
   projects: [
     { icon: '🛒', name: 'E-Commerce Website', focus: 'bag', images: [], desc: 'React food-ordering site with a 100+ item menu and real-time cart (React, Redux).', url: '', tags: [{ label: 'code', url: 'https://github.com/Sweta-singh-123' }] },
     { icon: '🎓', name: 'Online Learning Platform', focus: 'shelf', images: [], desc: 'Login, 50+ courses, quizzes and progress tracking (Node.js, Express, MongoDB).', url: '', tags: [{ label: 'code', url: 'https://github.com/Sweta-singh-123' }] },

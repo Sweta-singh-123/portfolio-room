@@ -71,6 +71,12 @@
   #vig { position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity .7s; background:radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(5,9,26,.42) 100%); }
   body.desk .dof, body.proj .dof, body.desk #vig, body.proj #vig { opacity:1; }
   #projui { display:none; } body.proj #projui { display:block; }
+  #vf { display:none; position:fixed; left:50%; top:46%; width:min(46vw,560px); height:min(52vh,420px); transform:translate(-50%,-50%); pointer-events:none; }
+  body.win #vf { display:block; }
+  #vf i { position:absolute; width:46px; height:46px; border:0 solid #fff; } #vf .c1 { left:0; top:0; border-width:2px 0 0 2px; } #vf .c2 { right:0; top:0; border-width:2px 2px 0 0; } #vf .c3 { left:0; bottom:0; border-width:0 0 2px 2px; } #vf .c4 { right:0; bottom:0; border-width:0 2px 2px 0; }
+  #vf b { position:absolute; left:50%; top:50%; width:22px; height:22px; margin:-11px 0 0 -11px; background:linear-gradient(#fff,#fff) center/2px 100% no-repeat, linear-gradient(#fff,#fff) center/100% 2px no-repeat; opacity:.85; }
+  #vflabel { position:absolute; left:22px; bottom:12px; font:13px ui-monospace,Menlo,monospace; color:#fff; opacity:.85; }
+  #flash { position:fixed; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity .5s; } #flash.on { opacity:.9; transition:none; }
   body.win #ppager, body.win #pall { display:none; }
   body.proj #top, body.proj #bottom, body.proj #hint, body.proj #deskui { display:none; }
   #pback { position:fixed; top:calc(14px + env(safe-area-inset-top)); left:16px; }
@@ -111,6 +117,7 @@
 <div id="tip"></div>
 <div id="toast"></div>
 <div id="bubble"></div>
+<div id="vf"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><b></b><span id="vflabel"></span></div><div id="flash"></div>
 <div id="projui">
   <button class="btn" id="pback">← back to room</button>
   <div id="pright"><div class="pill" id="ppager"><button id="pprev" aria-label="Previous project">‹</button><span id="pcount"></span><button id="pnext" aria-label="Next project">›</button></div><button class="btn" id="pall">all projects ↗</button></div>
@@ -810,9 +817,15 @@
   }
   function enterWindow(instant) {
     deskGoal = 0; document.body.classList.remove('desk'); bubble.classList.remove('show'); projIdx = 999; document.body.classList.add('proj', 'win');
-    document.getElementById('pname').textContent = 'my window'; document.getElementById('pdesc').textContent = 'the view from my desk — it follows the time of day.';
-    pbtns.replaceChildren(); const mk = (t, cls, h) => { const b = el('button', 'btn ' + (cls || ''), t); b.onclick = () => { playing = false; playBtn.textContent = '▶'; live = false; manual = true; setHour(h); }; pbtns.appendChild(b); };
-    mk('morning', 'light', 9); mk('golden hour', '', 17.5); mk('night', '', 21);
+    const W = C.window || {}; document.getElementById('pname').textContent = W.name || 'my window'; document.getElementById('pdesc').textContent = W.desc || 'the view from my desk — it follows the time of day.';
+    document.getElementById('vflabel').textContent = (W.name || 'my window') + '   /   35 mm';
+    pbtns.replaceChildren(); const mk = (t, cls, fn) => { const b = el('button', 'btn ' + (cls || ''), t); b.onclick = fn; pbtns.appendChild(b); };
+    const setH = h => () => { playing = false; playBtn.textContent = '▶'; live = false; manual = true; setHour(h); };
+    mk('take a photo', 'light', () => { const f = document.getElementById('flash'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 80);
+      renderer.render(scene, camera); const a = el('a'); a.href = canvas.toDataURL('image/png'); a.download = 'my-window.png'; a.click(); showToast('photo saved 📸'); });
+    if ((W.images || []).length) mk('see the app', '', () => { PROJ.push({ name: W.name, desc: W.desc, images: W.images }); openPanel('shots', PROJ.length - 1); PROJ.pop(); });
+    if (W.url) { const a = el('a'); a.href = W.url; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(el('button', 'btn', 'open project ↗')); pbtns.appendChild(a); }
+    mk('morning', '', setH(9)); mk('golden hour', '', setH(17.5)); mk('night', '', setH(21));
     setView(new THREE.Vector3(-1.35, 2.0, -3.6), 2.2, .5, instant);
   }
   function leaveProject() { projIdx = -1; document.body.classList.remove('proj', 'win'); setView(LOOK, 1, 1); }
