@@ -225,8 +225,15 @@
   box(8.6, .12, .12, M('#fbf5ea'), .3, .06, -3.94).castShadow = false;
   // rug
   const rug = box(2.9, .04, 3.6, M('#c97f58', { roughness: 1 }), .1, .02, 1.7); rug.castShadow = false;
-  box(2.5, .045, 3.2, M('#efd9b4', { roughness: 1 }), .1, .025, 1.7).castShadow = false;
-  box(2.1, .05, 2.8, M('#6f9a86', { roughness: 1 }), .1, .03, 1.7).castShadow = false;
+  
+  { const rc = document.createElement('canvas'); rc.width = 512; rc.height = 640; const g = rc.getContext('2d'); g.fillStyle = '#efe3c9'; g.fillRect(0, 0, 512, 640);
+    for (let k = 0; k < 4000; k++) { g.fillStyle = `rgba(${k % 2 ? '120,90,60' : '255,255,255'},.07)`; g.fillRect((k * 53) % 512, (k * 97) % 640, 2, 2); }
+    const cols = ['#c8573a', '#e0a53a', '#2f5d52', '#d98c6a'];
+    [[130, 470, 5], [360, 180, 5]].forEach(([cx, cy, n], q) => { for (let i = n; i > 0; i--) { g.strokeStyle = cols[(i + q) % 4]; g.lineWidth = 16; g.beginPath(); g.arc(cx, cy, i * 22, Math.PI * (q ? 0 : 1), Math.PI * (q ? 1 : 2)); g.stroke(); } });
+    g.fillStyle = '#c8573a'; g.beginPath(); g.arc(380, 450, 60, 0, 7); g.fill(); g.fillStyle = '#e0a53a'; g.beginPath(); g.arc(110, 120, 44, 0, 7); g.fill();
+    const rt = new THREE.CanvasTexture(rc); rt.encoding = THREE.sRGBEncoding; rt.anisotropy = 8;
+    box(2.5, .05, 3.2, M('#ffffff', { roughness: 1, map: rt }), .1, .03, 1.7).castShadow = false;
+    for (let i = 0; i < 26; i++) { box(.06, .03, .14, M('#efe3c9', { roughness: 1 }), -1.1 + i * .09 + .02, .02, 1.7 - 1.75).castShadow = false; box(.06, .03, .14, M('#efe3c9', { roughness: 1 }), -1.1 + i * .09 + .02, .02, 1.7 + 1.75).castShadow = false; } }
 
   // ---------- window with a live sky
   const skyCv = document.createElement('canvas'); skyCv.width = 512; skyCv.height = 320;
@@ -241,14 +248,14 @@
   // ---------- desk (against back wall) + chair + gear
   const wood = M('#c9a37a', { roughness: .6 }), dark = M('#2a2e36', { roughness: .5 }), white = M('#f7f8fa'), metal = M('#9aa1ad', { roughness: .35, metalness: .6 });
   box(2.4, .14, 1.5, wood, 2.25, 1.5, -3.2);
-  for (const [x, z] of [[1.15, -3.85], [3.35, -3.85], [1.15, -2.6], [3.35, -2.6]]) box(.12, 1.5, .12, dark, x, .75, z);
+  for (const [x, z] of [[1.15, -3.85], [3.35, -3.85], [1.15, -2.6], [3.35, -2.6]]) box(.12, 1.5, .12, M('#f1e8d8'), x, .75, z);
   box(.1, .9, 1.2, M('#d8bd9a'), 1.3, .9, -3.2);
   // wall shelf + speakers above the monitor
   box(1.8, .07, .3, white, 2.1, 3.0, -3.8); box(.22, .4, .22, dark, 1.55, 3.24, -3.8); box(.22, .4, .22, dark, 2.65, 3.24, -3.8); cyl(.07, .07, .02, metal, 1.55, 3.24, -3.68).rotation.x = Math.PI / 2; cyl(.07, .07, .02, metal, 2.65, 3.24, -3.68).rotation.x = Math.PI / 2;
   // chair
   const chair = new THREE.Group(); scene.add(chair); chair.position.set(2.25, 0, -1.7);
   cyl(.5, .5, .06, dark, 0, .08, 0, chair, 5); cyl(.06, .06, .6, metal, 0, .4, 0, chair);
-  box(1.0, .18, 1.0, M('#4b5262'), 0, .85, 0, chair); box(1.0, 1.1, .16, M('#4b5262'), 0, 1.4, .46, chair);
+  box(1.0, .18, 1.0, M('#e3d8c2'), 0, .85, 0, chair); box(1.0, 1.1, .16, M('#e3d8c2'), 0, 1.4, .46, chair);
   // monitors
   const screenCv = document.createElement('canvas'); screenCv.width = 512; screenCv.height = 288;
   const sctx = screenCv.getContext('2d'); const screenTex = new THREE.CanvasTexture(screenCv); screenTex.encoding = THREE.sRGBEncoding;
@@ -324,10 +331,11 @@
   const ct = new THREE.Group(); ct.position.set(.35, 0, 1.7); scene.add(ct);
   box(.8, .05, 1.3, M('#cfe6e6', { transparent: true, opacity: .45, roughness: .1 }), 0, .55, 0, ct);
   for (const x of [-.36, .36]) for (const z of [-.6, .6]) box(.04, .53, .04, dark, x, .27, z, ct);
-  box(.7, .04, 1.2, dark, 0, .3, 0, ct).castShadow = false;
   cyl(.07, .06, .16, M('#c8553d'), -.1, .66, -.3, ct); makePlant(-.1, .74, -.3, .16, 5);
   box(.28, .05, .2, M('#2f6df6'), .1, .6, .3, ct).rotation.y = .4; box(.26, .04, .18, M('#f2b84b'), .1, .65, .3, ct).rotation.y = .1;
-  cyl(.09, .08, .1, M('#ffffff'), .2, .62, -.2, ct);
+  const tableMug = new THREE.Group(); tableMug.position.set(.2, .58, -.2); ct.add(tableMug);
+  cyl(.075, .065, .12, M('#ffffff', { roughness: .3 }), 0, .06, 0, tableMug, 20); cyl(.062, .062, .01, M('#6b3f26'), 0, .12, 0, tableMug, 20).castShadow = false;
+  { const hnd = new THREE.Mesh(new THREE.TorusGeometry(.04, .012, 8, 14), M('#ffffff')); hnd.position.set(.085, .06, 0); tableMug.add(hnd); }
   // TV unit under the bookshelf, with a screen that plays something
   box(.6, .56, 2.4, M('#f3e8d3'), -3.7, .28, -.2); box(.58, .04, 2.42, oak, -3.7, .58, -.2);
   box(.06, .95, 1.7, dark, -3.82, 1.08, -.2);
@@ -414,7 +422,7 @@
   const lanLight = new THREE.PointLight('#ffcf8a', 0, 7, 2); lanLight.position.set(-1.1, 3.1, -2.6); scene.add(lanLight);
   // wardrobe in the corner: doors swing open to show what's inside
   const wMat = M('#a3adc2', { roughness: .6 }), wd = { open: 0, goal: 0 };
-  const WX = 4.2, WZ = -3.6;
+  const WX = 4.2, WZ = -3.6, ward0 = scene.children.length;
   box(.04, 3.1, .6, wMat, WX - .38, 1.55, WZ); box(.04, 3.1, .6, wMat, WX + .38, 1.55, WZ); box(.8, .05, .6, wMat, WX, 3.1, WZ); box(.8, .12, .6, wMat, WX, .06, WZ);
   box(.76, 3.1, .03, M('#e8dfcf'), WX, 1.55, WZ - .285);
   for (const y of [.95, 1.55, 2.15]) box(.74, .03, .56, M('#d8cdb6'), WX, y, WZ);
@@ -428,6 +436,8 @@
   const doorL = new THREE.Group(), doorR = new THREE.Group(); doorL.position.set(WX - .4, 1.55, WZ + .3); doorR.position.set(WX + .4, 1.55, WZ + .3); scene.add(doorL); scene.add(doorR);
   box(.4, 3.08, .04, wMat, .2, 0, 0, doorL); box(.4, 3.08, .04, wMat, -.2, 0, 0, doorR);
   cyl(.012, .012, .35, metal, .34, 0, .05, doorL, 8); cyl(.012, .012, .35, metal, -.34, 0, .05, doorR, 8);
+  { const wg = new THREE.Group(); wg.position.set(WX - .06, 0, WZ + .02); wg.scale.set(1.2, 1.12, 1.2); scene.add(wg);
+    scene.children.slice(ward0, -1).forEach(o => { o.position.x -= WX; o.position.z -= WZ; wg.add(o); }); }
 
   // ---------- the person at the desk: a young woman, formal red outfit (front is -z)
   const me = new THREE.Group(); me.position.set(2.25, 0, -1.7); scene.add(me);
@@ -858,7 +868,7 @@
 
   const OUT = [[2.25, -1.7], [2.25, -.4], [1.25, .6], [1.25, 1.2]], BACK = [[1.95, 1.2], [1.25, 1.2], [1.25, .6], [2.25, -.4], [2.25, -1.7]];
   const DOG_HOME = [-.3, 3.0], HOME_HEAD = -.7, DOG_PATH = [[-.3, 3.0], [1.05, 3.15], [1.3, 2.2]];
-  const G = { ph: 'desk', t: 0, sit: 1, lie: 0, x: 2.25, z: -1.7, head: 0, walk: 0, amp: 0, seatY: 0, cs: 0, s: 0, next: 40, want: false, sleepMode: false, stretch: 0, rest: 14, hop: 0 };
+  const G = { ph: 'desk', t: 0, sit: 1, lie: 0, x: 2.25, z: -1.7, head: 0, walk: 0, amp: 0, seatY: 0, cs: 0, s: 0, next: 40, want: false, sleepMode: false, stretch: 0, rest: 14, hop: 0, coffee: false };
   const ROUTES = [[DOG_HOME, [-1.6, 2.2], [-2.0, .8]], [DOG_HOME, [1.05, 3.15], [1.3, 2.2], [1.3, .5], [2.8, -.4]], [DOG_HOME, [-1.2, 3.6], [0, 3.9]], [DOG_HOME, [1.05, 3.15], [1.3, 2.2], [1.3, .5], [0.2, -.6]]];
   const D = { ph: 'home', t: 0, x: DOG_HOME[0], z: DOG_HOME[1], y: 0, head: HOME_HEAD, lie: 1, s: 0, moving: false };
   const lerpA = (a, b, k) => { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * k; };
@@ -872,8 +882,8 @@
   const wantSleep = h => h >= 22.5 || h < 6.5;
   const lerp = (a, b, k) => a + (b - a) * k;
   function startBreak() { if (G.ph === 'desk') { G.ph = 'rise'; G.t = 0; D.ph = 'wait'; D.t = 0; } }
-  function snapDesk() { G.ph = 'desk'; G.sit = 1; G.lie = 0; G.x = 2.25; G.z = -1.7; G.cs = 0; G.amp = 0; G.sleepMode = false; D.ph = 'home'; D.x = DOG_HOME[0]; D.z = DOG_HOME[1]; D.y = 0; D.head = HOME_HEAD; G.next = clock.elapsedTime + 40; }
-  function snapSleep() { G.ph = 'sleep'; G.sleepMode = true; G.sit = 1; G.lie = 1; G.x = 2.1; G.z = 0; G.head = 0; G.cs = 1; G.seatY = -.1; }
+  function snapDesk() { G.coffee = false; G.ph = 'desk'; G.sit = 1; G.lie = 0; G.x = 2.25; G.z = -1.7; G.cs = 0; G.amp = 0; G.sleepMode = false; D.ph = 'home'; D.x = DOG_HOME[0]; D.z = DOG_HOME[1]; D.y = 0; D.head = HOME_HEAD; G.next = clock.elapsedTime + 40; }
+  function snapSleep() { G.coffee = false; G.ph = 'sleep'; G.sleepMode = true; G.sit = 1; G.lie = 1; G.x = 2.1; G.z = 0; G.head = 0; G.cs = 1; G.seatY = -.1; }
   function stepGirl(dt, now) {
     G.t += dt; D.t += dt; let walking = false;
     switch (G.ph) {
@@ -886,11 +896,11 @@
       case 'out': { G.s += dt * .8; const q = along(OUT, G.s); G.x = q.x; G.z = q.z; G.head = lerpA(G.head, Math.atan2(-q.dx, -q.dz), Math.min(1, dt * 5)); walking = true; if (G.s >= LEN_OUT) { G.ph = 'turn'; G.t = 0; } break; }
       case 'turn': G.head = lerpA(G.head, Math.PI / 2, Math.min(1, dt * 5)); if (G.t > .7) { G.ph = 'sit'; G.t = 0; G.seatY = -.1; } break;
       case 'sit': { const u = clamp01(G.t / 1.3), e = ease(u); G.sit = e; G.x = 1.25 + .72 * e; G.z = 1.2; G.head = Math.PI / 2; if (u >= 1) { G.ph = G.sleepMode ? 'lie' : 'rest'; G.t = 0; G.rest = 14; if (!G.sleepMode) showToast('movie break 🍿 — and the dog joined'); } break; }
-      case 'rest': G.sit = 1; if (G.t > G.rest && !(D.ph === 'jump')) { G.ph = 'stand'; G.t = 0; } break;
+      case 'rest': G.sit = 1; if (G.t > G.rest && !(D.ph === 'jump')) { G.ph = 'stand'; G.t = 0; G.coffee = false; } break;
       case 'lie': { const u = clamp01(G.t / 2.0), e = ease(u); G.lie = e; G.head = (Math.PI / 2) * (1 - e); G.x = lerp(1.97, 2.1, e); G.z = lerp(1.2, 0, e); if (u >= 1) { G.ph = 'sleep'; G.t = 0; } break; }
       case 'sleep': G.lie = 1; G.head = 0; if (!wantSleep(hour)) { G.ph = 'wakeUp'; G.t = 0; G.sleepMode = false; } break;
       case 'wakeUp': { const u = clamp01(G.t / 2.2), e = ease(u); G.lie = 1 - e; G.head = (Math.PI / 2) * e; G.x = lerp(2.1, 1.97, e); G.z = lerp(0, 1.2, e); if (u >= 1) { G.ph = 'stretch'; G.t = 0; } break; }
-      case 'stretch': { const u = clamp01(G.t / 3.6); G.stretch = Math.sin(Math.min(1, u * 1.15) * Math.PI) ** .7; if (u >= 1) { G.stretch = 0; G.ph = 'rest'; G.t = 0; G.rest = 3.5; showToast('good morning ☀️'); } break; }
+      case 'stretch': { const u = clamp01(G.t / 3.6); G.stretch = Math.sin(Math.min(1, u * 1.15) * Math.PI) ** .7; if (u >= 1) { G.stretch = 0; G.ph = 'rest'; G.t = 0; G.rest = 11; G.coffee = true; showToast('good morning ☀️ — coffee first ☕'); } break; }
       case 'stand': { const u = clamp01(G.t / 1.1), e = ease(u); G.sit = 1 - e; G.x = 1.97 - .72 * e; if (u >= 1) { G.ph = 'back'; G.t = 0; G.s = 0; D.ph = 'down'; D.t = 0; } break; }
       case 'back': { G.s += dt * .8; const q = along(BACK, G.s + .72); G.x = q.x; G.z = q.z; G.head = lerpA(G.head, Math.atan2(-q.dx, -q.dz), Math.min(1, dt * 5)); walking = true; if (G.s + .72 >= LEN_BACK) { G.ph = 'seat'; G.t = 0; G.seatY = 0; } break; }
       case 'seat': { const u = clamp01(G.t / 1.3), e = ease(u); G.sit = e; G.cs = 1 - e; G.head = lerpA(G.head, 0, Math.min(1, dt * 6)); if (u >= 1) { G.ph = 'desk'; G.cs = 0; G.sit = 1; G.x = 2.25; G.z = -1.7; G.next = now + 40; } break; }
@@ -944,6 +954,7 @@
       armL.rotation.set(-sa * -1 + st * -2.7 * -1, 0, st * .35); armR.rotation.set(sa * -1 + st * -2.7 * -1, 0, -st * .35);
       forearmL.rotation.x = -.45 * G.amp - .2 * (1 - L) + L * 1.4 + st * .2; forearmR.rotation.x = -.45 * G.amp - .2 * (1 - L) + L * 1.4 + st * .2;
       headG.rotation.x = -st * .25 - L * .1;
+      if (G.coffee && G.ph === 'rest') { const sip = Math.max(0, Math.sin(t * 1.1)) ** 2; armR.rotation.set(.55 + .25 * sip, 0, .12); forearmR.rotation.x = 1.25 + .6 * sip; headG.rotation.x = -.12 * sip; }
     } else if (G.ph === 'desk') {
       const w = (1 - FR.E); const bump = Math.max(0, Math.sin(t * 17)) * .012, bump2 = Math.max(0, Math.sin(t * 13 + 2)) * .012;
       _tl.copy(KB_L); _tl.x += Math.sin(t * 3.1) * .05; _tl.y -= bump; _tl.z += Math.sin(t * 5) * .03;
@@ -982,7 +993,7 @@
     const kk = Math.min(1, dt * 3.4); curLook.lerp(tLook, kk); curZoom += (tZoom - curZoom) * kk; curElev += (tElev - curElev) * kk; placeCamera();
     cube.rotation.y += dt * .9; cube.rotation.x += dt * .35; cubeWire.rotation.y -= dt * .5; cube.position.y = cubeWire.position.y = .85 + Math.sin(t * 1.4) * .05; handle.rotation.z = Math.sin(t * 1.2) * .05;
     // typing + a coffee sip every ~12 s
-    const forced = t - sipStart < 2.0, cyc = t % 12, sipping = G.ph === 'desk' && (forced || (cyc > 9.2 && cyc < 11.2)); handMug.visible = sipping; mug.visible = !sipping; FR.E = E; FR.sipping = sipping;
+    const forced = t - sipStart < 2.0, cyc = t % 12, sipping = G.ph === 'desk' && (forced || (cyc > 9.2 && cyc < 11.2)); handMug.visible = sipping || G.coffee; mug.visible = !sipping; tableMug.visible = !G.coffee; FR.E = E; FR.sipping = sipping;
     const type = G.ph === 'desk' ? Math.sin(t * 14) * .06 * (1 - E) : 0;
     forearmL.rotation.x = (sipping ? 0 : type); armL.rotation.x = sipping ? 0 : Math.sin(t * 11) * .03;
     if (sipping) { const p = Math.sin(((forced ? t - sipStart : cyc - 9.2)) / 2 * Math.PI); armR.rotation.x = p * 1.1; forearmR.rotation.x = p * 1.0; headG.rotation.x = -p * .08; }
