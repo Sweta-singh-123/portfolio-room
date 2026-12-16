@@ -268,8 +268,8 @@
   const post = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.5), new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(postCv), { encoding: THREE.sRGBEncoding }) }));
   post.position.z = .04; poster.add(post);
   // floor lamp + small plant in the corner
-  cyl(.04, .04, 2.2, dark, -3.4, 1.1, 3.2); sph(.3, M('#ffffff', { emissive: '#ffe0b0', emissiveIntensity: .05 }), -3.4, 2.3, 3.2);
-  cyl(.38, .3, .6, M('#d9b48f'), -3.0, .3, -3.4); makePlant(-3.0, .6, -3.4, .95, 11);
+  cyl(.04, .04, 2.2, dark, -3.5, 1.1, 4.1); sph(.3, M('#ffffff', { emissive: '#ffe0b0', emissiveIntensity: .05 }), -3.5, 2.3, 4.1);
+  cyl(.38, .3, .6, M('#d9b48f'), -2.6, .3, -3.45); makePlant(-2.6, .6, -3.45, .85, 11);
 
   // ---------- living area: sofa, coffee table, TV unit, plants, framed art, curtains, wardrobe
   function fabric(base, dots) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, 128, 128);
@@ -318,8 +318,23 @@
   }
   // big leafy plant next to the TV unit + one by the sofa
   const potM = M('#d9b48f', { roughness: .9 });
-  cyl(.36, .28, .55, potM, -3.35, .28, 1.75); makePlant(-3.35, .55, 1.75, 1.2, 12);
+  cyl(.36, .28, .55, potM, -3.1, .28, 3.05); makePlant(-3.1, .55, 3.05, 1.15, 12);
   cyl(.28, .22, .45, potM, 3.9, .23, 3.0); makePlant(3.9, .45, 3.0, .75, 9);
+  // tall white bookcases on both sides of the TV
+  function bookcase(z, w) {
+    const wh = M('#f6efe2', { roughness: .7 }), x0 = -3.72, H = 3.3, D = .5;
+    box(D, H, .04, wh, x0, H / 2, z - w / 2); box(D, H, .04, wh, x0, H / 2, z + w / 2); box(.03, H, w, M('#e6dccb'), -3.96, H / 2, z);
+    box(D, .05, w, wh, x0, H, z); box(D, .05, w, wh, x0, .06, z);
+    const cols = ['#2f6df6', '#e2574c', '#f2b84b', '#3f9d68', '#8e6bd6', '#2a2e36', '#c9825b', '#4a7c8c'];
+    for (let k = 1; k <= 5; k++) {
+      const y = k * .58; box(D, .04, w, wh, x0, y, z);
+      let zz = z - w / 2 + .08; let n = 0;
+      while (zz < z + w / 2 - .12 && k !== 3) { const bw = .05 + ((n * 7) % 4) * .015, bh = .36 + ((n * 5) % 3) * .06; box(.3, bh, bw, M(cols[(n + k * 2) % 8], { roughness: .8 }), x0 + .02, y + .02 + bh / 2, zz + bw / 2); zz += bw + .008; n++; }
+      if (k === 3) { sph(.1, M('#c0392b'), x0 + .05, y + .12, z - .2); cyl(.07, .06, .26, M('#d9b48f'), x0 + .05, y + .15, z + .15); box(.28, .14, .3, M('#2a2e36'), x0 + .02, y + .09, z + .02); }
+    }
+    makePlant(x0 + .02, H + .02, z, .26, 6);
+  }
+  bookcase(-2.55, 1.3); bookcase(1.95, 1.1);
   // paintings: layered, grainy, with white mats and wooden frames
   function paint(style, w, h) {
     const cv = document.createElement('canvas'); cv.width = 240; cv.height = Math.round(240 * h / w); const c = cv.getContext('2d'), H = cv.height;
@@ -380,20 +395,21 @@
 
   // ---------- the person at the desk: a young woman, formal red outfit (front is -z)
   const me = new THREE.Group(); me.position.set(1.2, 0, -1.7); scene.add(me);
-  const skin = M('#d9a37e', { roughness: .5 }), top = M('#8c1220', { roughness: .75 }), skirtM = M('#76101b', { roughness: .8 }), shoe = M('#16161a', { roughness: .35, metalness: .1 }), hairM = M('#25150f', { roughness: .65 }), gold = M('#e3b44f', { roughness: .22, metalness: .85 }), lipM = M('#b3263a', { roughness: .3 }), nailM = M('#e9a0a8', { roughness: .3 });
+  const skin = M('#d9a37e', { roughness: .5 }), top = M('#e9e3d6', { roughness: .85 }), skirtM = M('#4d6690', { roughness: .9 }), shoe = M('#b3202c', { roughness: .55 }), sole = M('#f4f2ec', { roughness: .6 }), hairM = M('#25150f', { roughness: .65 }), gold = M('#e3b44f', { roughness: .22, metalness: .85 }), lipM = M('#b3263a', { roughness: .3 }), nailM = M('#e9a0a8', { roughness: .3 });
   function ell(r, sx, sy, sz, mat, x, y, z, parent) { const m = sph(r, mat, x, y, z, parent); m.scale.set(sx, sy, sz); m.receiveShadow = true; return m; }
   // legs: red skirt over the thighs, bare knees and shins, black heels
   const legs = [];
   for (const sx of [-1, 1]) {
     const hip = new THREE.Group(); hip.position.set(sx * .15, 1.04, -.03); me.add(hip);
-    cyl(.16, .15, .2, skirtM, 0, -.1, 0, hip, 24); cyl(.135, .11, .4, skin, 0, -.38, 0, hip, 24);          // red under-skirt, then bare thigh
+    cyl(.19, .175, .6, skirtM, 0, -.28, 0, hip, 28);                                                          // loose trousers: thigh
     const knee = new THREE.Group(); knee.position.set(0, -.56, 0); hip.add(knee);
-    ell(.115, 1, 1, 1, skin, 0, 0, 0, knee); cyl(.105, .065, .84, skin, 0, -.42, 0, knee, 24); ell(.105, 1, 1.55, 1, skin, 0, -.24, .03, knee);   // knee + shin + calf
-    ell(.07, 1, .6, 1.5, shoe, 0, -.9, -.07, knee); cyl(.02, .015, .1, shoe, 0, -.95, .03, knee, 8);                                                // shoe + heel
+    ell(.175, 1, 1, 1, skirtM, 0, 0, 0, knee); cyl(.172, .15, .72, skirtM, 0, -.38, 0, knee, 28); cyl(.15, .158, .06, skirtM, 0, -.76, 0, knee, 28);   // knee, wide leg, cuff
+    cyl(.046, .042, .12, skin, 0, -.82, 0, knee, 12);                                                           // ankle
+    ell(.085, 1, .62, 1.7, shoe, 0, -.9, -.07, knee); ell(.088, 1.02, .22, 1.78, sole, 0, -.96, -.07, knee);     // sneaker + white sole
+    ell(.05, 1.1, .5, .7, M('#ffffff', { roughness: .6 }), 0, -.9, -.13, knee);                                  // toe cap
     legs.push({ hip, knee, sx });
   }
-  cyl(.3, .52, .5, skirtM, 0, 1.12, -.04, me, 32);                                          // flared skirt
-  box(.62, .05, .3, M('#1b1b20'), 0, 1.4, .04, me).castShadow = false;                      // belt
+  ell(.3, 1.05, .95, .86, skirtM, 0, 1.12, .02, me);                                            // trouser hips
   const torso = ell(.36, 1, 1.15, .78, top, 0, 1.7, .1, me);                               // fitted top
   ell(.27, 1, .9, .75, top, 0, 1.4, .1, me);                                                // waist
   ell(.14, 1, 1, 1, top, -.34, 1.98, .1, me); ell(.14, 1, 1, 1, top, .34, 1.98, .1, me);   // shoulders
@@ -441,7 +457,7 @@
   }
   const ELBOW = new THREE.Vector3(0, -.55, -.1), FORE = new THREE.Vector3(0, -.03, -.42), ORIGIN = new THREE.Vector3();
   function arm(g) {
-    limb(g, ORIGIN, ELBOW, .078, .064, top); ell(.066, 1, 1, 1, top, ELBOW.x, ELBOW.y, ELBOW.z, g);        // upper arm + elbow
+    limb(g, ORIGIN, ELBOW.clone().multiplyScalar(.45), .09, .088, top); limb(g, ELBOW.clone().multiplyScalar(.42), ELBOW, .066, .058, skin); ell(.06, 1, 1, 1, skin, ELBOW.x, ELBOW.y, ELBOW.z, g);        // upper arm + elbow
     const fg = new THREE.Group(); fg.position.copy(ELBOW); g.add(fg);                                      // forearm pivots at the elbow
     limb(fg, ORIGIN, FORE, .058, .042, skin); ell(.044, 1, 1, 1, skin, FORE.x, FORE.y, FORE.z, fg);
     const br = new THREE.Mesh(new THREE.TorusGeometry(.05, .007, 8, 20), gold); br.position.copy(FORE).multiplyScalar(.9); br.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), FORE.clone().normalize()); fg.add(br);   // bracelet
@@ -709,6 +725,7 @@
   const OUT = [[1.2, -1.7], [1.2, -.4], [1.25, 1.2]], BACK = [[1.95, 1.2], [1.25, 1.2], [1.2, -.4], [1.2, -1.7]];
   const DOG_HOME = [-.3, 3.0], HOME_HEAD = -.7, DOG_PATH = [[-.3, 3.0], [1.05, 3.15], [1.3, 2.2]];
   const G = { ph: 'desk', t: 0, sit: 1, x: 1.2, z: -1.7, head: 0, walk: 0, amp: 0, seatY: 0, cs: 0, s: 0, next: 40, want: false };
+  const ROUTES = [[DOG_HOME, [-1.6, 2.2], [-2.0, .8]], [DOG_HOME, [1.05, 3.15], [1.3, 2.2], [1.3, .5], [2.8, -.4]], [DOG_HOME, [-1.2, 3.6], [0, 3.9]], [DOG_HOME, [1.05, 3.15], [1.3, 2.2], [1.3, .5], [0.2, -.6]]];
   const D = { ph: 'home', t: 0, x: DOG_HOME[0], z: DOG_HOME[1], y: 0, head: HOME_HEAD, lie: 1, s: 0, moving: false };
   const lerpA = (a, b, k) => { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * k; };
   const clamp01 = v => Math.max(0, Math.min(1, v));
@@ -743,7 +760,11 @@
       case 'sofa': D.y = .72; break;
       case 'down': { const u = clamp01(D.t / .6); D.x = 2.02 - .72 * u; D.y = Math.sin(u * Math.PI) * .35 + .72 * (1 - ease(u)); if (u >= 1) { D.ph = 'go'; D.t = 0; D.s = 0; } break; }
       case 'go': { const home = [[1.3, 2.2], [1.05, 3.15], DOG_HOME]; D.s += dt * 1.7; const q = along(home, D.s); D.x = q.x; D.z = q.z; D.y = 0; D.head = lerpA(D.head, Math.atan2(-q.dz, q.dx), Math.min(1, dt * 8)); dm = true; if (D.s >= plen(home)) D.ph = 'home'; break; }
-      case 'home': D.head = lerpA(D.head, HOME_HEAD, Math.min(1, dt * 3)); break;
+      case 'home': D.head = lerpA(D.head, HOME_HEAD, Math.min(1, dt * 3)); D.idle = (D.idle === undefined ? 6 + Math.random() * 6 : D.idle) - dt;
+        if (D.idle < 0 && G.ph === 'desk' && !qs.has('shot')) { D.route = ROUTES[Math.floor(Math.random() * ROUTES.length)]; D.ph = 'out'; D.s = 0; D.idle = undefined; } break;
+      case 'out': { D.s += dt * 1.4; const q = along(D.route, D.s); D.x = q.x; D.z = q.z; D.y = 0; D.head = lerpA(D.head, Math.atan2(-q.dz, q.dx), Math.min(1, dt * 8)); dm = true; if (D.s >= plen(D.route)) { D.ph = 'stay'; D.t = 0; D.stay = 5 + Math.random() * 6; } break; }
+      case 'stay': D.head = lerpA(D.head, D.head + .01, 0); if (D.t > D.stay) { D.ph = 'back'; D.s = 0; } break;
+      case 'back': { const r = D.route.slice().reverse(); D.s += dt * 1.4; const q = along(r, D.s); D.x = q.x; D.z = q.z; D.y = 0; D.head = lerpA(D.head, Math.atan2(-q.dz, q.dx), Math.min(1, dt * 8)); dm = true; if (D.s >= plen(r)) { D.ph = 'home'; } break; }
     }
     D.moving = dm; if (dm) D.bob = (D.bob || 0) + dt * 14;
   }
@@ -758,7 +779,7 @@
     }
     if (away) { armL.rotation.x = Math.sin(G.walk) * .5 * G.amp; armR.rotation.x = -Math.sin(G.walk) * .5 * G.amp; forearmL.rotation.x = -.35 * G.amp - .15 * (1 - G.sit); forearmR.rotation.x = -.35 * G.amp - .15 * (1 - G.sit); }
     // dog
-    { const want = (D.ph === 'home' || D.ph === 'sofa') && (clock.elapsedTime - petT > 2.2) ? 1 : 0; D.lie += (want - D.lie) * .08; dogBody.position.y = -.14 * D.lie; dogHead.position.y = .66 - .2 * D.lie; dogHead.position.x = .56 + .04 * D.lie; }
+    { const want = (D.ph === 'home' || D.ph === 'sofa' || D.ph === 'stay') && (clock.elapsedTime - petT > 2.2) ? 1 : 0; D.lie += (want - D.lie) * .08; dogBody.position.y = -.14 * D.lie; dogHead.position.y = .66 - .2 * D.lie; dogHead.position.x = .56 + .04 * D.lie; }
     dog.position.set(D.x, D.y + (D.moving ? Math.abs(Math.sin(D.bob || 0)) * .05 : 0), D.z); dog.rotation.y = D.head; dog.rotation.z = D.moving ? Math.sin(D.bob || 0) * .04 : 0;
     const dspot = spots.find(q => q.id === 'dog'); if (dspot) dspot.g.position.set(D.x, D.y + 1.0, D.z);
     // wardrobe doors + inner light
