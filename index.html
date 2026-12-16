@@ -44,6 +44,12 @@
   .links a { text-decoration:none; }
   .close { float:right; margin:-6px -6px 0 0; width:34px; height:34px; border-radius:50%; padding:0; font-size:18px; line-height:1; }
   #hint { position:fixed; left:50%; top:calc(66px + env(safe-area-inset-top)); transform:translateX(-50%); font-size:13px; color:#fff; background:rgba(0,0,0,.45); padding:6px 12px; border-radius:999px; transition:opacity .6s; pointer-events:none; white-space:nowrap; }
+  #panel.gal { background:rgba(8,10,24,.55); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+  .card.wide.gallery { width:min(1100px,100%); max-height:90vh; overflow:auto; background:#ecebe6; color:#15171c; border:0; border-radius:40px; padding:40px; position:relative; }
+  .card.gallery h2, .card.gallery .sub { display:none; }
+  .card.gallery .close { position:absolute; top:14px; right:14px; float:none; margin:0; width:48px; height:48px; border-radius:50%; background:#6b6d72; color:#fff; border:0; font-size:22px; z-index:2; }
+  .card.gallery .shots { grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:28px; margin:0; align-items:start; }
+  .card.gallery .shots img { border-radius:22px; border:0; box-shadow:0 6px 24px rgba(0,0,0,.12); }
   .card.wide { width:min(720px,100%); max-height:86vh; overflow:auto; }
   .card .bio { color:var(--ink); }
   .proj { display:flex; gap:10px; align-items:baseline; padding:10px 0; border-top:1px solid var(--line); font-size:14.5px; flex-wrap:wrap; }
@@ -65,6 +71,7 @@
   #vig { position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity .7s; background:radial-gradient(ellipse at 50% 42%, transparent 42%, rgba(5,9,26,.42) 100%); }
   body.desk .dof, body.proj .dof, body.desk #vig, body.proj #vig { opacity:1; }
   #projui { display:none; } body.proj #projui { display:block; }
+  body.win #ppager, body.win #pall { display:none; }
   body.proj #top, body.proj #bottom, body.proj #hint, body.proj #deskui { display:none; }
   #pback { position:fixed; top:calc(14px + env(safe-area-inset-top)); left:16px; }
   #pright { position:fixed; top:calc(14px + env(safe-area-inset-top)); right:16px; display:flex; gap:8px; align-items:center; }
@@ -613,6 +620,7 @@
   PROJ.forEach((p, i) => { if (!FOC[p.focus]) p.focus = FKEYS[i % FKEYS.length]; });
   const seen = {}; PROJ.forEach((p, i) => { if (!seen[p.focus]) { seen[p.focus] = 1; hotspot('proj' + i, p.name, FOC[p.focus].hs, .6); } });
   hotspot('contact', 'Contact', new THREE.Vector3(3.2, 1.95, -2.75), .55);
+  hotspot('window', 'The view', new THREE.Vector3(-1.35, 2.2, -3.6), 1.2);
   hotspot('about', 'About', new THREE.Vector3(-3.7, 2.55, 2.6), .9);
   hotspot('sofa', 'Take a break', new THREE.Vector3(2.15, 1.7, 1.7), .7);
   hotspot('wardrobe', 'Open the wardrobe', new THREE.Vector3(WX, 3.5, WZ + .5), .6);
@@ -663,8 +671,13 @@
       for (let yy = 320 - bd[1] + 12; yy < 308; yy += 22) for (let xx = bd[0] + 8; xx < bd[0] + bd[2] - 10; xx += 17) { const lit = night || dusk ? ((xx * 7 + yy * 3) % 5 < 3) : false; skyCtx.fillStyle = lit ? '#ffd98a' : (night ? '#1d2650' : '#7f8fa6'); skyCtx.fillRect(xx, yy, 7, 11); }
     });
     skyCtx.fillStyle = night ? '#241a2a' : '#7a4a2c'; skyCtx.fillRect(34, 190, 5, 130); [[36, 180, 34], [14, 200, 26], [58, 205, 26], [36, 150, 24]].forEach(([x, y, r], n) => { skyCtx.fillStyle = night ? '#2c2230' : ['#d9772f', '#c0562a', '#e8a13a', '#b8452a'][n % 4]; skyCtx.beginPath(); skyCtx.arc(x, y, r, 0, 7); skyCtx.fill(); });
+    if (winImg.complete && winImg.naturalWidth) {   // optional real photo: put it at assets/window.jpg
+      skyCtx.drawImage(winImg, 0, 0, 512, 320);
+      const dark = night ? .62 : dusk ? .22 : 0; if (dark) { skyCtx.fillStyle = `rgba(6,9,32,${dark})`; skyCtx.fillRect(0, 0, 512, 320); }
+    }
     skyTex.needsUpdate = true;
   }
+  const winImg = new Image(); winImg.onload = () => { lastSky = -99; setHour(hour); }; winImg.src = 'assets/window.jpg';
 
   // ---------- screens: tiny live "code"
   const codeLines = ['class Portfolio {', '  String name = "' + (C.name || 'You') + '";', '  void hire() {', '    if (impressed) call();', '  }', '}'];
@@ -708,7 +721,7 @@
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function link(text, href, primary) { const a = el('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener'; const b = el('button', 'btn' + (primary ? ' primary' : ''), text); a.appendChild(b); return a; }
   function openPanel(id, arg) {
-    card.replaceChildren(); card.classList.toggle('wide', id === 'cv');
+    card.replaceChildren(); card.classList.toggle('wide', id === 'cv'); card.classList.remove('gallery'); panel.classList.remove('gal');
     const x = el('button', 'btn close', '✕'); x.setAttribute('aria-label', 'Close'); x.onclick = closePanel; card.appendChild(x);
     if (id === 'cv') {
       const d = C.cv || {}, k = C.contact || {};
@@ -727,7 +740,7 @@
       });
     } else if (id === 'shots') {
       const p = PROJ[arg] || {}; card.append(el('h2', '', p.name || 'Screens'), el('p', 'sub', p.desc || ''));
-      const g = el('div', 'shots'); (p.images || []).forEach(u => { const im = el('img'); im.src = u; im.alt = (p.name || '') + ' screenshot'; im.loading = 'lazy'; g.appendChild(im); }); card.appendChild(g); card.classList.add('wide');
+      const g = el('div', 'shots'); (p.images || []).forEach(u => { const im = el('img'); im.src = u; im.alt = (p.name || '') + ' screenshot'; im.loading = 'lazy'; g.appendChild(im); }); card.appendChild(g); card.classList.add('wide', 'gallery'); panel.classList.add('gal');
     } else if (id === 'contact') {
       const d = C.contact || {}; card.append(el('h2', '', d.title || 'Say hello'), el('p', 'sub', d.message || ''));
       const row = el('div', 'links');
@@ -742,7 +755,7 @@
     }
     panel.classList.add('open'); x.focus();
   }
-  function closePanel() { panel.classList.remove('open'); }
+  function closePanel() { panel.classList.remove('open', 'gal'); }
   panel.addEventListener('pointerdown', e => { if (e.target === panel) closePanel(); });
   window.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
   document.getElementById('b-cv').onclick = () => openPanel('cv'); document.getElementById('b-contact').onclick = () => openPanel('contact');
@@ -761,8 +774,8 @@
     else { hovered = pick(e.clientX, e.clientY); canvas.style.cursor = hovered ? 'pointer' : 'grab'; tip.textContent = hovered ? hovered.label : ''; tip.style.opacity = hovered ? 1 : 0; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; }
   });
   window.addEventListener('pointerup', e => { if (down && moved < 6) { const s = pick(e.clientX, e.clientY); if (s) activate(s.id); } down = null; });
-  if (qs.has('open')) openPanel(qs.get('open'));
-  setTimeout(() => { if (wantSleep(hour) || qs.has('slp')) snapSleep(); if (qs.get('mode') === 'desk') enterDesk(true); if (qs.has('act')) qs.get('act').split(',').forEach(a => { if (a === 'poke') { pokeT = clock.elapsedTime; say(rnd(LN.poke)); } if (a === 'coffee') { sipStart = clock.elapsedTime - 1; say(rnd(LN.coffee), 60000); } if (a === 'dog') { activate('dog'); petT -= .9; } }); if (qs.has('proj')) enterProject(parseInt(qs.get('proj'), 10), true); if (qs.has('sim')) { if (qs.has('slp')) { hour = parseFloat(qs.get('wake') || '7'); } else startBreak(); for (let i = 0; i < parseFloat(qs.get('sim')) * 30; i++) stepGirl(1 / 30, 0); G.walk = parseFloat(qs.get('sim')) * 6; } if (qs.has('ward')) { wd.goal = wd.open = 1; } }, 0);
+  if (qs.has('open')) openPanel(qs.get('open'), parseInt(qs.get('arg') || '0', 10));
+  setTimeout(() => { if (wantSleep(hour) || qs.has('slp')) snapSleep(); if (qs.get('mode') === 'desk') enterDesk(true); if (qs.get('mode') === 'window') enterWindow(true); if (qs.has('act')) qs.get('act').split(',').forEach(a => { if (a === 'poke') { pokeT = clock.elapsedTime; say(rnd(LN.poke)); } if (a === 'coffee') { sipStart = clock.elapsedTime - 1; say(rnd(LN.coffee), 60000); } if (a === 'dog') { activate('dog'); petT -= .9; } }); if (qs.has('proj')) enterProject(parseInt(qs.get('proj'), 10), true); if (qs.has('sim')) { if (qs.has('slp')) { hour = parseFloat(qs.get('wake') || '7'); } else startBreak(); for (let i = 0; i < parseFloat(qs.get('sim')) * 30; i++) stepGirl(1 / 30, 0); G.walk = parseFloat(qs.get('sim')) * 6; } if (qs.has('ward')) { wd.goal = wd.open = 1; } }, 0);
   setTimeout(() => { const h = document.getElementById('hint'); h.style.opacity = 0; }, 6000);
 
   // ---------- desk close-up: bubbles, buttons
@@ -790,18 +803,25 @@
     document.getElementById('pcount').textContent = String(i + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
     pbtns.replaceChildren(); const mk = (t, cls, fn) => { const b = el('button', 'btn ' + (cls || ''), t); b.onclick = fn; pbtns.appendChild(b); };
     const ext = (t, u, cls) => { const a = el('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.appendChild(el('button', 'btn ' + (cls || ''), t + ' ↗')); pbtns.appendChild(a); };
-    if ((p.images || []).length) mk('see the screens', 'light', () => openPanel('shots', i));
+    if ((p.images || []).length) mk('see the app', 'light', () => openPanel('shots', i));
     if (p.url) ext('open project', p.url, (p.images || []).length ? '' : 'light');
     (p.tags || []).forEach(t => ext(t.label, t.url));
     setView(f.p, f.z, f.e, instant);
   }
-  function leaveProject() { projIdx = -1; document.body.classList.remove('proj'); setView(LOOK, 1, 1); }
+  function enterWindow(instant) {
+    deskGoal = 0; document.body.classList.remove('desk'); bubble.classList.remove('show'); projIdx = 999; document.body.classList.add('proj', 'win');
+    document.getElementById('pname').textContent = 'my window'; document.getElementById('pdesc').textContent = 'the view from my desk — it follows the time of day.';
+    pbtns.replaceChildren(); const mk = (t, cls, h) => { const b = el('button', 'btn ' + (cls || ''), t); b.onclick = () => { playing = false; playBtn.textContent = '▶'; live = false; manual = true; setHour(h); }; pbtns.appendChild(b); };
+    mk('morning', 'light', 9); mk('golden hour', '', 17.5); mk('night', '', 21);
+    setView(new THREE.Vector3(-1.35, 2.0, -3.6), 2.2, .5, instant);
+  }
+  function leaveProject() { projIdx = -1; document.body.classList.remove('proj', 'win'); setView(LOOK, 1, 1); }
   document.getElementById('pback').onclick = leaveProject; document.getElementById('pall').onclick = () => openPanel('cv');
   document.getElementById('pprev').onclick = () => enterProject(projIdx - 1); document.getElementById('pnext').onclick = () => enterProject(projIdx + 1);
   document.getElementById('deskback').onclick = leaveDesk; document.getElementById('deskall').onclick = () => openPanel('cv');
   function activate(id) {
     if ((id === 'desk' || id === 'sofa') && (G.ph === 'sleep' || G.ph === 'lie')) { showToast('shh… she is asleep 😴'); return; }
-    if (id === 'desk') enterDesk(); else if (id.indexOf('proj') === 0) enterProject(parseInt(id.slice(4), 10)); else if (id === 'sofa') { if (G.ph === 'desk') { G.want = true; if (deskGoal) leaveDesk(); } else if (G.ph === 'rest') G.t = 99; else showToast('she is on her way…'); } else if (id === 'wardrobe') { wd.goal = wd.goal ? 0 : 1; if (wd.goal) { setTimeout(() => { if (wd.goal) openPanel('cv'); }, 1000); setTimeout(() => { wd.goal = 0; }, 9000); } } else if (id === 'dog') { petT = clock.elapsedTime; showToast(rnd(C.dogLines || ['good dog ♥', 'who is a good dog? you are.'])); } else openPanel(id);
+    if (id === 'desk') enterDesk(); else if (id === 'window') enterWindow(); else if (id.indexOf('proj') === 0) enterProject(parseInt(id.slice(4), 10)); else if (id === 'sofa') { if (G.ph === 'desk') { G.want = true; if (deskGoal) leaveDesk(); } else if (G.ph === 'rest') G.t = 99; else showToast('she is on her way…'); } else if (id === 'wardrobe') { wd.goal = wd.goal ? 0 : 1; if (wd.goal) { setTimeout(() => { if (wd.goal) openPanel('cv'); }, 1000); setTimeout(() => { wd.goal = 0; }, 9000); } } else if (id === 'dog') { petT = clock.elapsedTime; showToast(rnd(C.dogLines || ['good dog ♥', 'who is a good dog? you are.'])); } else openPanel(id);
   }
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.classList.contains('open')) { if (projIdx >= 0) leaveProject(); else if (deskGoal) leaveDesk(); } });
   document.getElementById('b-cv').onclick = () => openPanel('cv');
