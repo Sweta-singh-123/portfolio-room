@@ -127,7 +127,7 @@
   const canvas = document.getElementById('c');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.outputEncoding = THREE.sRGBEncoding; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-6, 6, 6, -6, 0.1, 100);
   const LOOK = new THREE.Vector3(0, 1.6, 0);
@@ -182,7 +182,7 @@
   }
 
   // ---------- room shell: floor + two back walls
-  const wallMat = M('#efe4d2'), wall2Mat = M('#e9dcc6');
+  const wallMat = M('#f3e3c6'), wall2Mat = M('#efdcb9');
   const flCv = document.createElement('canvas'); flCv.width = 1024; flCv.height = 1024; const fc = flCv.getContext('2d');
   for (let i = 0; i < 16; i++) { const h = 30 + (i * 37 % 9), l = 52 + (i * 53 % 11); fc.fillStyle = `hsl(${h},48%,${l}%)`; fc.fillRect(0, i * 64, 1024, 64);
     for (let j = 0; j < 14; j++) { fc.fillStyle = `hsla(${h},40%,${l - 8 + (j * 7 % 9)}%,.35)`; fc.fillRect((j * 211 + i * 97) % 1024, i * 64 + 6 + (j * 13 % 40), 130 + j * 9, 3); }
