@@ -306,12 +306,17 @@
     for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(${k % 2 ? '255,255,255' : '0,0,0'},${.03 + (k % 5) * .008})`; g.fillRect((k * 53) % 128, (k * 91) % 128, 2, 1); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); t.encoding = THREE.sRGBEncoding; return t; }
   const sofaG = M('#ffffff', { roughness: .95, map: fabric('#1a5a49') }), sofaL = M('#ffffff', { roughness: .95, map: fabric('#236b57') }), oak = M('#b98757', { roughness: .6 });
-  for (const m of [sofaG, sofaL]) { m.bumpMap = noiseBump(3); m.bumpScale = .25; }
+  for (const m of [sofaG, sofaL]) { m.bumpMap = noiseBump(3); m.bumpScale = .06; }
   const sofa = new THREE.Group(); sofa.position.set(2.15, 0, 1.7); sofa.rotation.y = -Math.PI / 2; scene.add(sofa);
-  box(2.5, .34, 1.05, sofaG, 0, .42, 0, sofa); box(2.5, .62, .26, sofaG, 0, .86, -.42, sofa);
-  const roll = cyl(.15, .15, 2.5, sofaG, 0, 1.18, -.42, sofa, 20); roll.rotation.z = Math.PI / 2;
-  for (const sx of [-1, 1]) { box(.28, .52, 1.05, sofaG, sx * 1.24, .6, 0, sofa); const ar = cyl(.15, .15, 1.05, sofaG, sx * 1.24, .86, 0, sofa, 20); ar.rotation.x = Math.PI / 2; }
-  for (const x of [-.5, .5]) { const c1 = sph(.5, sofaL, x, .72, .1, sofa); c1.scale.set(1, .2, .8); c1.receiveShadow = true; const c2 = sph(.5, sofaL, x, 1.0, -.27, sofa); c2.scale.set(1, .8, .24); c2.rotation.x = -.18; }
+  function rb(w, h, d, r, mat, x, y, z, parent, rx) {   // soft rounded slab (pillow-like edges)
+    const sh = new THREE.Shape(), hw = w / 2 - r, hh = h / 2 - r, q = Math.max(.01, r * .9);
+    sh.moveTo(-hw - r + q, -hh - r); sh.lineTo(hw + r - q, -hh - r); sh.quadraticCurveTo(hw + r, -hh - r, hw + r, -hh - r + q); sh.lineTo(hw + r, hh + r - q); sh.quadraticCurveTo(hw + r, hh + r, hw + r - q, hh + r); sh.lineTo(-hw - r + q, hh + r); sh.quadraticCurveTo(-hw - r, hh + r, -hw - r, hh + r - q); sh.lineTo(-hw - r, -hh - r + q); sh.quadraticCurveTo(-hw - r, -hh - r, -hw - r + q, -hh - r);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(.01, d - 2 * r * .6), bevelEnabled: true, bevelThickness: r * .6, bevelSize: r * .5, bevelSegments: 5, curveSegments: 6 }); g.center();
+    const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); if (rx) m.rotation.x = rx; m.castShadow = m.receiveShadow = true; (parent || scene).add(m); return m; }
+  rb(2.5, .36, 1.05, .1, sofaG, 0, .4, 0, sofa);                                    // chunky base
+  rb(2.5, .78, .3, .12, sofaG, 0, .92, -.5, sofa);                                  // back frame
+  for (const sx of [-1, 1]) rb(.3, .62, 1.1, .13, sofaG, sx * 1.22, .62, 0, sofa);   // rolled arms
+  for (const x of [-.56, .56]) { rb(1.08, .2, .86, .09, sofaL, x, .7, .1, sofa); rb(1.06, .66, .22, .1, sofaL, x, 1.0, -.3, sofa, -.2); }
   for (const x of [-1.1, 1.1]) for (const z of [-.4, .4]) cyl(.05, .035, .24, oak, x, .12, z, sofa, 8);
   const pil1 = sph(.26, M('#e08a3c', { roughness: 1 }), -.9, .98, -.05, sofa); pil1.scale.set(1, 1, .38); pil1.rotation.set(.1, .5, .12);
   const pil2 = sph(.24, M('#f2d9a8', { roughness: 1 }), .92, .96, -.05, sofa); pil2.scale.set(1, 1, .38); pil2.rotation.set(.1, -.5, -.1);
@@ -573,15 +578,25 @@
   const dog = new THREE.Group(); dog.position.set(3.0, 0, -.2); dog.rotation.y = Math.PI * .82; scene.add(dog); const dogBody = new THREE.Group(); dog.add(dogBody);
   const fur = M('#f4eee3', { roughness: .85 }), patch = M('#8a5a3c', { roughness: .85 }), nose = M('#1b1410', { roughness: .3 });
   function dell(r, x, y, z, sx, sy, sz, mat, parent) { const m = sph(r, mat, x, y, z, parent || dogBody); m.scale.set(sx, sy, sz); return m; }
-  dell(.3, 0, .4, 0, 1.55, .85, .85, fur); dell(.24, .22, .43, 0, 1.2, 1, 1, fur);          // body + chest
-  dell(.2, -.18, .5, .1, 1.3, .8, .55, patch);                                               // saddle patch
-  const dogHead = new THREE.Group(); dogHead.position.set(.56, .66, 0); dogBody.add(dogHead);
-  dell(.2, 0, 0, 0, 1.05, 1, .95, fur, dogHead); dell(.11, .17, -.05, 0, 1.3, .8, .85, fur, dogHead);
-  dell(.04, .27, -.01, 0, 1.1, .9, 1, nose, dogHead); dell(.03, .11, .06, .08, 1, 1.1, .5, nose, dogHead); dell(.03, .11, .06, -.08, 1, 1.1, .5, nose, dogHead);
-  dell(.1, -.02, -.02, .19, .7, 1.7, .5, patch, dogHead).rotation.z = .35; dell(.1, -.02, -.02, -.19, .7, 1.7, .5, patch, dogHead).rotation.z = .35;
-  dell(.07, .08, .1, -.1, 1, 1, .6, patch, dogHead);                                         // eye patch
-  for (const [lx, lz] of [[-.28, -.14], [-.28, .14], [.3, -.14], [.3, .14]]) { cyl(.06, .05, .3, fur, lx, .17, lz, dogBody, 12); dell(.07, lx + .02, .03, lz, 1.3, .6, 1, fur); }
-  const tail = new THREE.Group(); tail.position.set(-.46, .5, 0); dogBody.add(tail); const tl = cyl(.035, .05, .34, fur, -.12, .09, 0, tail, 10); tl.rotation.z = 1.0; dell(.045, -.24, .2, 0, 1, 1, 1, patch, tail);
+  const dwhite = M('#ffffff', { roughness: .4 }), collar = M('#c0392b', { roughness: .5 });
+  dell(.3, -.02, .42, 0, 1.45, .95, .95, fur); dell(.27, .22, .46, 0, 1.1, 1.05, 1.0, fur); dell(.26, -.3, .42, 0, 1.1, 1, 1, fur);   // torso, chest, hips
+  dell(.21, -.08, .6, 0, 1.7, .5, .95, patch); dell(.12, -.34, .56, .12, 1, .8, .7, patch);                                          // back + rump patches
+  dell(.17, .36, .6, 0, 1, 1.15, 1, fur);                                                                                             // neck
+  const dcol = new THREE.Mesh(new THREE.TorusGeometry(.15, .03, 8, 20), collar); dcol.rotation.y = Math.PI / 2; dcol.rotation.z = .35; dcol.position.set(.41, .62, 0); dcol.castShadow = true; dogBody.add(dcol);
+  const dogHead = new THREE.Group(); dogHead.position.set(.58, .7, 0); dogBody.add(dogHead);
+  dell(.25, 0, 0, 0, 1.0, .98, 1.05, fur, dogHead);                                                                                   // big round skull
+  dell(.14, .2, -.06, 0, 1.25, .85, .95, fur, dogHead);                                                                               // muzzle
+  dell(.055, .34, -.0, 0, 1.15, .85, 1.2, nose, dogHead);                                                                             // nose
+  dell(.07, .22, -.14, 0, 1.3, .35, 1.0, fur, dogHead);                                                                               // chin
+  for (const sz of [-1, 1]) {
+    dell(.075, .15, .06, sz * .13, .85, 1.15, .8, patch, dogHead);
+    dell(.05, .2, .075, sz * .115, .8, 1.15, .7, nose, dogHead);                                                                        // eye
+    dell(.016, .235, .095, sz * .105, 1, 1, .6, dwhite, dogHead);                                                                        // eye shine
+    const ear = dell(.13, -.04, -.0, sz * .24, .75, 1.55, .6, patch, dogHead); ear.rotation.set(sz * .5, 0, sz * -.12);                 // floppy ears
+  }
+  dell(.1, .02, .22, 0, 1.3, .5, .9, patch, dogHead);                                                                                 // forehead patch
+  for (const [lx, lz, f] of [[-.3, -.17, 0], [-.3, .17, 0], [.3, -.15, 1], [.3, .15, 1]]) { cyl(.085, .075, .36, fur, lx, .2, lz, dogBody, 14); dell(.095, lx + .03, .04, lz, 1.4, .65, 1.05, f ? dwhite : fur); }
+  const tail = new THREE.Group(); tail.position.set(-.5, .5, 0); dogBody.add(tail); const tl = cyl(.035, .06, .4, fur, -.12, .12, 0, tail, 10); tl.rotation.z = 1.0; dell(.045, -.27, .27, 0, 1, 1, 1, patch, tail);
   // dog bed
   { const bedM = M('#9a8579', { roughness: 1 }); const rim = new THREE.Mesh(new THREE.TorusGeometry(.4, .13, 14, 32), bedM); rim.rotation.x = Math.PI / 2; rim.position.set(-.3, .14, 3.0); rim.castShadow = rim.receiveShadow = true; scene.add(rim);
     cyl(.4, .4, .1, M('#b7a496', { roughness: 1 }), -.3, .07, 3.0, undefined, 32); }
@@ -609,9 +624,9 @@
   const spots = [];
   function hotspot(id, label, pos, r) {
     const g = new THREE.Group(); g.position.copy(pos); scene.add(g);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(.13, .19, 32), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .95, depthTest: false }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(.14, .18, 40), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .95, depthTest: false }));
     const dot = new THREE.Mesh(new THREE.CircleGeometry(.1, 24), new THREE.MeshBasicMaterial({ color: ACC, depthTest: false }));
-    ring.renderOrder = 10; dot.renderOrder = 11; g.add(ring); g.add(dot);
+    ring.renderOrder = 10; dot.renderOrder = 11; dot.visible = false; g.add(ring); g.add(dot);
     const hit = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), new THREE.MeshBasicMaterial({ visible: false })); hit.userData.id = id; g.add(hit);
     const s = { id, label, g, hit, ring, dot, hover: 0 }; spots.push(s); return s;
   }
@@ -936,7 +951,7 @@
       ikArm(armL, forearmL, _tl, -1, w); if (!FR.sipping) ikArm(armR, forearmR, _tr, 1, w);
     }
     // dog
-    { const want = (D.ph === 'home' || D.ph === 'sofa' || D.ph === 'stay') && (clock.elapsedTime - petT > 2.2) ? 1 : 0; D.lie += (want - D.lie) * .08; dogBody.position.y = -.14 * D.lie; dogHead.position.y = .66 - .2 * D.lie; dogHead.position.x = .56 + .04 * D.lie; }
+    { const want = (D.ph === 'home' || D.ph === 'sofa' || D.ph === 'stay') && (clock.elapsedTime - petT > 2.2) ? 1 : 0; D.lie += (want - D.lie) * .08; dogBody.position.y = -.14 * D.lie; dogHead.position.y = .7 - .22 * D.lie; dogHead.position.x = .58 + .04 * D.lie; }
     dog.position.set(D.x, D.y + (D.moving ? Math.abs(Math.sin(D.bob || 0)) * .05 : 0), D.z); dog.rotation.y = D.head; dog.rotation.z = D.moving ? Math.sin(D.bob || 0) * .04 : 0;
     const dspot = spots.find(q => q.id === 'dog'); if (dspot) dspot.g.position.set(D.x, D.y + 1.0, D.z);
     // blanket + pillow while she sleeps, floating z's
@@ -949,7 +964,9 @@
   }
   // sofa blanket, pillow and "z z z"
   const blanket = new THREE.Group(); blanket.position.set(2.1, 1.3, 1.0); scene.add(blanket);
-  { const bm = M('#8e88c8', { roughness: 1 }); const b1 = sph(.5, bm, 0, .1, 0, blanket); b1.scale.set(.75, .75, 1.15); const b2 = sph(.3, M('#a39ddb', { roughness: 1 }), -.18, .22, -.35, blanket); b2.scale.set(.9, .5, 1.4); const b3 = sph(.3, bm, .2, .18, .1, blanket); b3.scale.set(.9, .4, 1.4); }
+  { const bm = M('#8e88c8', { roughness: 1 }); const b1 = sph(.5, bm, 0, .1, 0, blanket); b1.scale.set(.75, .75, 1.15); const b2 = sph(.3, M('#a39ddb', { roughness: 1 }), -.18, .22, -.35, blanket); b2.scale.set(.9, .5, 1.4); const b3 = sph(.3, bm, .2, .18, .1, blanket); b3.scale.set(.9, .4, 1.4);
+    const b4 = sph(.5, M('#9a94d2', { roughness: 1 }), 0, -.02, .1, blanket); b4.scale.set(1.0, .5, 1.75);
+    for (const [fz, fy] of [[.45, .16], [.05, .2], [-.35, .2]]) { const f = sph(.3, M('#a8a2dc', { roughness: 1 }), .05, fy, fz, blanket); f.scale.set(1.5, .22, .5); f.rotation.y = .12; } }
   const pillow = new THREE.Group(); pillow.position.set(2.1, .9, 2.45); scene.add(pillow); { const pm = sph(.3, M('#f6f2ea', { roughness: 1 }), 0, 0, 0, pillow); pm.scale.set(1, .45, 1.0); }
   const zs = []; { const zc = document.createElement('canvas'); zc.width = zc.height = 64; const zx = zc.getContext('2d'); zx.fillStyle = '#fff'; zx.font = 'bold 54px sans-serif'; zx.textAlign = 'center'; zx.textBaseline = 'middle'; zx.shadowColor = '#7a86ff'; zx.shadowBlur = 8; zx.fillText('z', 32, 34); const zt = new THREE.CanvasTexture(zc);
     for (let i = 0; i < 3; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: zt, transparent: true, opacity: 0, depthTest: false })); sp.renderOrder = 20; scene.add(sp); zs.push(sp); } }
