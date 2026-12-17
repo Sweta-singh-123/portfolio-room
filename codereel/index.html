@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeReel · watch Java run</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">▶</span> CodeReel <span class="tag">paste Java, watch it run</span></div>
+  <div class="head-right">
+    <select id="examples" aria-label="Example programs"></select>
+    <button id="runBtn" class="primary">Run ▶</button>
+  </div>
+</header>
+
+<main>
+  <section class="panel code-panel">
+    <div class="panel-title"><span>Code</span><button id="editBtn" class="ghost" hidden>✎ Edit</button></div>
+    <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <div id="codeView" class="code-view" hidden></div>
+    <div id="errorBox" class="error-box" hidden></div>
+  </section>
+
+  <section class="panel stage-panel">
+    <div class="panel-title"><span>Memory</span><span id="stepCount" class="muted"></span></div>
+    <div id="stage" class="stage"><div class="empty">Press <b>Run ▶</b> to start.<br>Each line will play out here: the call stack, every variable and array.</div></div>
+    <div class="panel-title console-title"><span>Console</span></div>
+    <pre id="console" class="console"></pre>
+  </section>
+</main>
+
+<footer>
+  <div id="note" class="note">Pick an example or paste your own Java, then press Run.</div>
+  <div class="controls">
+    <button id="toStart" title="First step" disabled>⏮</button>
+    <button id="prev" title="Back (←)" disabled>◀</button>
+    <button id="play" class="primary" title="Play / pause (space)" disabled>▶ Play</button>
+    <button id="next" title="Forward (→)" disabled>▶</button>
+    <button id="toEnd" title="Last step" disabled>⏭</button>
+    <input id="scrub" type="range" min="0" max="0" value="0" disabled aria-label="Step">
+    <label class="speed">Speed <input id="speed" type="range" min="1" max="10" value="5"></label>
+  </div>
+  <div class="foot-note">Runs entirely in your browser. A small subset of Java: variables, loops, methods, recursion, arrays and strings.</div>
+</footer>
+
+<script src="interp.js"></script>
+<script src="examples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
