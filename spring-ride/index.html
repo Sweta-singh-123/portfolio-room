@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spring Ride · watch a request ride through Spring Boot</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a30;--panel2:#18223f;--line:#26325a;--text:#e8ecfa;--muted:#8d99c0;--accent:#2f6df6;--amber:#ffb454;--good:#43d18c;--bad:#ff6b6b;--road:#2a3560}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px}
+.logo{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--amber);font-size:15px}
+.tag{font-weight:400;font-size:13px;color:var(--muted)}
+button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 12px;font-size:13px;border-radius:99px}
+.chip.on{border-color:var(--amber);color:var(--amber);background:rgba(255,180,84,.1)}
+.chip.bad.on{border-color:var(--bad);color:var(--bad);background:rgba(255,107,107,.1)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1.35fr 1fr;gap:14px;padding:14px 20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.pt{display:flex;justify-content:space-between;padding:9px 14px;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#map{flex:1;width:100%;min-height:0;background:#0d1530}
+.right{display:grid;grid-template-rows:auto 1fr auto;gap:14px;min-height:0}
+.layer{padding:10px 14px;border-bottom:1px solid var(--line)}
+.layer b{color:var(--amber)}.layer small{color:var(--muted)}
+pre.code{margin:0;padding:10px 0;overflow:auto;font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;flex:1}
+.cl{display:block;padding:0 14px;border-left:3px solid transparent;white-space:pre}
+.cl.ok{background:rgba(67,209,140,.13);border-left-color:var(--good)}
+.cl.fail{background:rgba(255,107,107,.17);border-left-color:var(--bad)}
+.resp{padding:12px 14px;font:13px/1.5 ui-monospace,Menlo,monospace;min-height:96px}
+.status{display:inline-block;padding:2px 10px;border-radius:6px;font-weight:700;margin-right:8px;background:#26325a}
+.status.s2{background:rgba(67,209,140,.2);color:var(--good)}.status.s4,.status.s5{background:rgba(255,107,107,.2);color:var(--bad)}
+footer{padding:10px 20px 14px;border-top:1px solid var(--line)}
+.note{min-height:28px;font:600 15px ui-monospace,Menlo,monospace;color:var(--amber)}.note.err{color:var(--bad)}
+.foot{margin-top:6px;font-size:12px;color:var(--muted)}
+.stop circle{fill:#18223f;stroke:#4a5a96;stroke-width:3}.stop.on circle{fill:var(--amber);stroke:#fff}.stop.fail circle{fill:var(--bad);stroke:#fff}.stop.done circle{fill:var(--good);stroke:#fff}
+.stop text{fill:var(--text);font:600 13px system-ui}.stop .sub{fill:var(--muted);font:11px system-ui}.stop .ly{fill:var(--amber);font:700 10px system-ui;letter-spacing:.08em}
+.bike{transition:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+@media(max-width:900px){main{grid-template-columns:1fr;overflow:auto}#map{min-height:300px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">🏍️</span> Spring Ride <span class="tag">a ride booking travels through Spring Boot</span></div>
+  <div class="chips" id="chips"></div>
+  <button id="go" class="primary">Book ride ▶</button>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="pt"><span>Hyderabad · request route</span><span id="clock"></span></div>
+    <svg id="map" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet" aria-label="Map of the request route"></svg>
+  </section>
+  <section class="right">
+    <div class="panel" style="min-height:0">
+      <div class="layer" id="layer"><b>Press “Book ride”</b><br><small>The request will stop at each Spring layer. The real code for that layer shows here.</small></div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="panel"><div class="pt"><span>Response</span></div><div class="resp" id="resp"><span class="muted" style="color:var(--muted)">waiting for a request…</span></div></div>
+  </section>
+</main>
+
+<footer>
+  <div class="note" id="note">Choose what happens on the road, then press Book ride.</div>
+  <div class="foot">Preview. A real Spring Boot API with tests is coming next, and this animation will run on its code.</div>
+</footer>
+
+<script>
+/* ---------------------------------------------------------------- the road */
+const NS = 'http://www.w3.org/2000/svg';
+const map = document.getElementById('map');
+const ROAD = 'M70 420 C150 420 170 330 260 320 S400 360 470 280 S600 120 690 160 S790 300 840 110';
+const STOPS = [
+  { id: 'phone',  name: 'Your phone',    sub: 'tap Book',          layer: 'Client',     f: 0 },
+  { id: 'filter', name: 'Gachibowli',    sub: 'OTP check',         layer: 'FILTER',     f: 0.19 },
+  { id: 'ctrl',   name: 'Hitech City',   sub: 'dispatch',          layer: 'CONTROLLER', f: 0.40 },
+  { id: 'svc',    name: 'Jubilee Hills', sub: 'captain matching',  layer: 'SERVICE',    f: 0.62 },
+  { id: 'repo',   name: 'Banjara Hills', sub: 'map lookup',        layer: 'REPOSITORY', f: 0.81 },
+  { id: 'db',     name: 'Charminar',     sub: 'database',          layer: 'DATABASE',   f: 1 }
+];
+
+const CODE = {
+  phone: { title: 'Client', blurb: 'Your app sends an HTTP request.', lines: [
+    'POST /rides', 'X-OTP: 4821', '', '{ "pickup": "Gachibowli", "drop": "Charminar" }'], ok: 0 },
+  filter: { title: 'Filter', blurb: 'Runs before any controller. Checks the OTP.', lines: [
+    '@Component',
+    'class OtpFilter extends OncePerRequestFilter {',
+    '  protected void doFilterInternal(HttpServletRequest req,',
+    '      HttpServletResponse res, FilterChain chain) {',
+    '    String otp = req.getHeader("X-OTP");',
+    '    if (!otpService.isValid(otp)) {',
+    '      res.sendError(401, "Wrong OTP");',
+    '      return;',
+    '    }',
+    '    chain.doFilter(req, res);',
+    '  }', '}'], ok: 9, fail: 6 },
+  ctrl: { title: 'Controller', blurb: 'Maps the URL to a method and reads the JSON body.', lines: [
+    '@RestController',
+    'class RideController {',
+    '  @PostMapping("/rides")',
+    '  Ride book(@RequestBody BookingRequest r) {',
+    '    return rideService.book(r);',
+    '  }', '}'], ok: 4 },
+  svc: { title: 'Service', blurb: 'Business logic: find the nearest captain.', lines: [
+    '@Service',
+    'class RideService {',
+    '  Ride book(BookingRequest r) {',
+    '    Captain c = captains.findNearest(r.pickup())',
+    '        .orElseThrow(() -> new NoCaptainException());',
+    '    return new Ride(c, r);',
+    '  }', '}'], ok: 5, fail: 4 },
+  repo: { title: 'Repository', blurb: 'Talks to the database through JPA.', lines: [
+    'interface CaptainRepository extends JpaRepository<Captain, Long> {',
+    '  @Query("select c from Captain c where c.online = true "',
+    '       + "order by distance(c.location, :p)")',
+    '  Optional<Captain> findNearest(@Param("p") Point p);',
+    '}'], ok: 3, slow: 1 },
+  db: { title: 'Database', blurb: 'The query runs and the row comes back.', lines: [
+    'SELECT * FROM captain',
+    ' WHERE online = true',
+    ' ORDER BY distance(location, :pickup)',
+    ' LIMIT 1;',
+    '',
+    '→ captain #218 "Ravi" · 4 min away'], ok: 5 }
+};
+
+const SCENARIOS = [
+  { id: 'happy', name: '✅ Happy ride', bad: false },
+  { id: 'otp',   name: '❌ Wrong OTP', bad: true,  failAt: 'filter', status: 401, text: 'Unauthorized: the captain refused the OTP',
+    note: 'The filter rejects the request. It never reaches the controller.' },
+  { id: 'nocap', name: '❌ No captain nearby', bad: true, failAt: 'svc', status: 404, text: 'No captain nearby',
+    note: 'The service throws NoCaptainException, and Spring turns it into a 404.' },
+  { id: 'jam',   name: '🐢 Traffic jam', bad: true, slowAt: 'repo',
+    note: 'The query is slow, so everything behind it waits.' }
+];
+
+/* --------------------------------------------------------------- draw map */
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  (parent || map).appendChild(e); return e;
+}
+// decoration: lake, blocks, side roads
+el('path', { d: 'M520 380 C600 340 700 380 690 450 C680 510 560 500 520 450 Z', fill: '#102246', stroke: '#1d3a73', 'stroke-width': 2 });
+el('text', { x: 560, y: 440, fill: '#4b6aa8', 'font-size': 12, 'font-style': 'italic' }).textContent = 'Hussain Sagar';
+for (let i = 0; i < 9; i++) el('line', { x1: 0, x2: 900, y1: 60 + i * 55, y2: 40 + i * 58, stroke: '#141d3c', 'stroke-width': 10 });
+for (let i = 0; i < 9; i++) el('line', { y1: 0, y2: 520, x1: 60 + i * 105, x2: 90 + i * 100, stroke: '#141d3c', 'stroke-width': 10 });
+const road = el('path', { d: ROAD, fill: 'none', stroke: '#1c2750', 'stroke-width': 26, 'stroke-linecap': 'round' });
+el('path', { d: ROAD, fill: 'none', stroke: '#3a4a86', 'stroke-width': 3, 'stroke-dasharray': '10 12', 'stroke-linecap': 'round' });
+const L = road.getTotalLength();
+const at = f => road.getPointAtLength(L * f);
+
+const stopEls = {};
+STOPS.forEach((s, i) => {
+  const p = at(s.f), g = el('g', { class: 'stop', transform: 'translate(' + p.x + ',' + p.y + ')' });
+  el('circle', { r: 14 }, g);
+  const above = i % 2 === 0;
+  el('text', { y: above ? -44 : 40, 'text-anchor': 'middle', class: 'ly' }, g).textContent = s.layer;
+  el('text', { y: above ? -29 : 55, 'text-anchor': 'middle' }, g).textContent = s.name;
+  el('text', { y: above ? -16 : 69, 'text-anchor': 'middle', class: 'sub' }, g).textContent = s.sub;
+  stopEls[s.id] = g; s.p = p;
+});
+const jam = el('g', { opacity: 0 });
+[[-30, -22], [-8, 26], [18, -26], [34, 18], [-44, 14]].forEach(([dx, dy]) => el('text', { x: dx, y: dy, 'font-size': 20 }, jam).textContent = '🚗');
+const bike = el('g', { class: 'bike' });
+el('text', { x: -16, y: 10, 'font-size': 32 }, bike).textContent = '🏍️';
+const bubble = el('text', { x: 0, y: -26, 'text-anchor': 'middle', 'font-size': 18 }, bike);
+moveTo(0);
+
+/* -------------------------------------------------------------- helpers */
+function moveTo(f) { const p = at(f); bike.setAttribute('transform', 'translate(' + p.x + ',' + p.y + ')'); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let token = 0, cur = 0, fpos = 0;
+function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+async function ride(to, ms, my) {
+  const from = fpos, t0 = performance.now();
+  await new Promise(res => {
+    (function frame(now) {
+      if (my !== token) return res();
+      const k = Math.min(1, (now - t0) / ms);
+      fpos = from + (to - from) * ease(k); moveTo(fpos);
+      k < 1 ? requestAnimationFrame(frame) : res();
+    })(t0);
+  });
+}
+function setNote(t, err) { const n = document.getElementById('note'); n.textContent = t; n.className = 'note' + (err ? ' err' : ''); }
+function showLayer(id, mode) {
+  const c = CODE[id];
+  document.getElementById('layer').innerHTML = '<b>' + c.title + '</b> &nbsp;<small>' + c.blurb + '</small>';
+  document.getElementById('code').innerHTML = c.lines.map((l, i) => {
+    let cls = '';
+    if (mode === 'fail' && i === c.fail) cls = ' fail';
+    else if (mode === 'slow' && i === c.slow) cls = ' fail';
+    else if (mode !== 'fail' && i === c.ok) cls = ' ok';
+    return '<span class="cl' + cls + '">' + (l || ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>';
+  }).join('');
+}
+function showResp(status, text) {
+  const cls = 's' + String(status)[0];
+  document.getElementById('resp').innerHTML =
+    '<span class="status ' + cls + '">' + status + '</span>' + text;
+}
+function markStops(activeId, failId) {
+  let seen = false;
+  STOPS.forEach(s => {
+    const e = stopEls[s.id]; e.setAttribute('class', 'stop');
+    if (failId === s.id) { e.classList.add('fail'); seen = true; }
+    else if (activeId === s.id) { e.classList.add('on'); seen = true; }
+    else if (!seen) e.classList.add('done');
+  });
+}
+
+/* ---------------------------------------------------------------- the ride */
+async function play() {
+  const my = ++token, sc = SCENARIOS[cur];
+  const go = document.getElementById('go'); go.disabled = true;
+  document.getElementById('resp').innerHTML = '<span style="color:var(--muted)">request on its way…</span>';
+  jam.setAttribute('opacity', 0); bubble.textContent = ''; fpos = 0; moveTo(0);
+  markStops('phone'); showLayer('phone'); setNote('You tap Book. The app sends POST /rides.');
+  await sleep(1400); if (my !== token) return;
+
+  for (let i = 1; i < STOPS.length; i++) {
+    const s = STOPS[i];
+    await ride(s.f, 1500, my); if (my !== token) return;
+    markStops(s.id);
+    if (sc.failAt === s.id) {
+      showLayer(s.id, 'fail'); stopEls[s.id].setAttribute('class', 'stop fail');
+      bubble.textContent = '✋'; setNote(sc.note, true);
+      await sleep(2200); if (my !== token) return;
+      showResp(sc.status, sc.text + '<br><span style="color:var(--muted)">the ride goes back to you, and the later layers never ran</span>');
+      bubble.textContent = '😞';
+      await ride(0, 1800, my); if (my !== token) return;
+      setNote('Result: ' + sc.status + '. The request stopped at the ' + s.layer.toLowerCase() + '.', true);
+      go.disabled = false; return;
+    }
+    if (sc.slowAt === s.id) {
+      showLayer(s.id, 'slow'); jam.setAttribute('transform', 'translate(' + s.p.x + ',' + (s.p.y + 4) + ')'); jam.setAttribute('opacity', 1);
+      bubble.textContent = '⏳'; setNote(sc.note, true);
+      for (let t = 0; t <= 32; t++) { document.getElementById('clock').textContent = 'query running… ' + (t / 10).toFixed(1) + 's'; await sleep(90); if (my !== token) return; }
+      jam.setAttribute('opacity', 0); bubble.textContent = '';
+      document.getElementById('clock').textContent = 'query took 3.2s';
+    } else showLayer(s.id);
+    const dot = { filter: 'OTP is correct, so the request passes.', ctrl: 'The controller hands the booking to the service.',
+      svc: 'The service asks the repository for the nearest captain.', repo: 'The repository runs the query.', db: 'The database returns captain Ravi.' }[s.id];
+    if (!(sc.slowAt === s.id)) setNote(dot);
+    await sleep(2300); if (my !== token) return;
+  }
+  setNote('The response rides back through every layer to your phone.');
+  bubble.textContent = '📦';
+  await ride(0, 2400, my); if (my !== token) return;
+  bubble.textContent = '🎉';
+  showResp(200, 'Ride booked. Captain Ravi is 4 min away.' + (sc.slowAt ? '<br><span style="color:var(--bad)">…but it took 3.2s. Slow query = slow ride.</span>' : ''));
+  markStops(null); STOPS.forEach(s => stopEls[s.id].setAttribute('class', 'stop done'));
+  setNote(sc.slowAt ? 'Done, but a slow query made every layer wait.' : 'Done. 200 OK. Every layer did its job.');
+  go.disabled = false;
+}
+
+/* ---------------------------------------------------------------- controls */
+const chips = document.getElementById('chips');
+SCENARIOS.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.className = 'chip' + (s.bad ? ' bad' : '') + (i === 0 ? ' on' : ''); b.textContent = s.name;
+  b.onclick = () => { token++; cur = i; [...chips.children].forEach((c, j) => c.classList.toggle('on', j === i));
+    document.getElementById('go').disabled = false; fpos = 0; moveTo(0); bubble.textContent = ''; jam.setAttribute('opacity', 0);
+    markStops('phone'); document.getElementById('clock').textContent = '';
+    setNote('Scenario: ' + s.name.replace(/^\S+\s/, '') + '. Press Book ride.'); };
+  chips.appendChild(b);
+});
+document.getElementById('go').onclick = play;
+markStops('phone'); showLayer('phone');
+</script>
+</body>
+</html>
