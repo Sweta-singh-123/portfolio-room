@@ -28,10 +28,10 @@ window.CONFIG = {
   // set url to a live site and images to screenshots (['shots/a.png', ...]) to show 'open project' / 'see the app'.
   window: { name: 'my window', desc: 'the view from my desk — it follows the time of day.', url: '', images: [] },
   projects: [
-    { icon: '🛒', name: 'E-Commerce Website', focus: 'bag', images: [], desc: 'React food-ordering site with a 100+ item menu and real-time cart (React, Redux).', url: '', tags: [{ label: 'code', url: 'https://github.com/Sweta-singh-123' }] },
-    { icon: '🎓', name: 'Online Learning Platform', focus: 'shelf', images: [], desc: 'Login, 50+ courses, quizzes and progress tracking (Node.js, Express, MongoDB).', url: '', tags: [{ label: 'code', url: 'https://github.com/Sweta-singh-123' }] },
-    { icon: '🎬', name: '3D Animated Explainers', focus: 'cube', images: [], desc: 'Short 3D videos that explain programming ideas (Blender, scripting, editing).', url: '', tags: [] }
+    { icon: '🏍️', name: 'Spring Ride', focus: 'bag', images: [], desc: 'A ride booking (auto/bike taxi) travels through a real Spring Boot API on a Hyderabad map: OTP filter, controller, service, JPA repository. Live mode replays the real server trace. 8 automated tests. (Java 21, Spring Boot 3, JPA)', url: 'spring-ride/', tags: [{ label: 'code', url: 'https://github.com/Sweta-singh-123/portfolio-room/tree/main/spring-ride' }] },
+    { icon: '🎞️', name: 'CodeReel', focus: 'shelf', images: [], desc: 'Paste Java and watch it run line by line: call stack, variables and console animate as the code executes. Has its own Java-subset interpreter written in JavaScript, with tests. (JavaScript, parser, interpreter)', url: 'codereel/', tags: [{ label: 'code', url: 'https://github.com/Sweta-singh-123/portfolio-room/tree/main/codereel' }] }
   ],
+
 
   // What your character says in the close-up (click the monitor). Write your own jokes!
   lines: {
