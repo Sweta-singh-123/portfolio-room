@@ -1,31 +1,44 @@
 # Spring Ride
 
-A ride booking travels through a Spring Boot app, stop by stop, on a map of Hyderabad.
-Each stop is a real Spring layer, and the real code for it appears as the ride passes.
+**A ride booking travels through a real Spring Boot app, and you watch it happen on a Hyderabad map.**
 
-| Ride step | Spring layer |
-|---|---|
-| Tap **Book** | HTTP request (`POST /rides`) |
-| OTP check | `OncePerRequestFilter` |
-| Dispatch | `@RestController` |
-| Captain matching | `@Service` |
-| Map lookup | JPA repository |
-| Destination | Database |
+Booking an auto or bike taxi is the same journey as an HTTP request in Spring Boot:
 
-Then break it and see what happens:
+| On the road | In Spring Boot | Real file |
+|---|---|---|
+| Gachibowli, OTP check | `OncePerRequestFilter` | `OtpFilter.java` |
+| Hitech City, dispatch | `@RestController` | `RideController.java` |
+| Jubilee Hills, captain matching | `@Service` | `RideService.java` |
+| Banjara Hills, map lookup | Spring Data JPA repository | `CaptainRepository.java` |
+| Charminar | Database (H2) | `DataSeeder.java` |
 
-- **Wrong OTP**: the filter rejects the request (401), later layers never run.
-- **No captain nearby**: the service throws and Spring returns 404.
-- **Traffic jam**: a slow query makes every layer wait.
+## Two parts
 
-## Status
+1. **`api/`** is a real Spring Boot 3 (Java 21) ride-booking API with 8 automated tests.
+   Every response includes a `trace` of the layers it passed through and how long each took.
+2. **`index.html`** is the animation. In **Live** mode, *Book ride* sends a real HTTP call to the API
+   and replays the real trace. Without the API it falls back to **Demo** mode.
 
-Preview. The animation is working. Next: a real Spring Boot ride-booking API with tests,
-so the animation runs on code that has actually been executed.
+## Run it
 
-## Run
+```bash
+# terminal 1: the API
+cd spring-ride/api
+mvn spring-boot:run          # http://localhost:8080
 
-Static page, no build step:
+# terminal 2: the page (from the portfolio-room folder)
+python3 -m http.server 8000  # open http://localhost:8000/spring-ride/
+```
 
-    python3 -m http.server 8000     # from the repo root
-    open http://localhost:8000/spring-ride/
+Run the tests: `cd spring-ride/api && mvn test`
+
+## Scenarios (all real requests in Live mode)
+
+- **Happy ride**: 200, nearest free captain (busy captains are skipped).
+- **Wrong OTP**: the filter answers 401 and the controller never runs.
+- **No captain nearby** (pickup Miyapur): repository finds nobody, the service throws `NoCaptainException`, Spring answers 404.
+- **Traffic jam**: header `X-Traffic: jam` makes the query take 3.2 s, and you see which layer waited.
+
+## For the meeting
+
+Press **P** (or *Present*) for big text and full screen. **Space** books a ride, **1-4** pick a scenario.
