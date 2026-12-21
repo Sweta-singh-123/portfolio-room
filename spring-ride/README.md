@@ -14,7 +14,7 @@ Booking an auto or bike taxi is the same journey as an HTTP request in Spring Bo
 
 ## Two parts
 
-1. **`api/`** is a real Spring Boot 3 (Java 21) ride-booking API with 8 automated tests.
+1. **`api/`** is a real Spring Boot 3 (Java 21) ride-booking API with 9 automated tests.
    Every response includes a `trace` of the layers it passed through and how long each took.
 2. **`index.html`** is the animation. In **Live** mode, *Book ride* sends a real HTTP call to the API
    and replays the real trace. Without the API it falls back to **Demo** mode.
