@@ -78,3 +78,12 @@ console.log((ok ? 'PASS ' : 'FAIL ') + 'step recording', r.steps.length);
 
 console.log(failed ? '\n' + failed + ' FAILED' : '\nall passed');
 process.exit(failed ? 1 : 0);
+
+check('binary search', `public class Main {
+  static int search(int[] a, int t) { int lo = 0; int hi = a.length - 1;
+    while (lo <= hi) { int mid = (lo + hi) / 2;
+      if (a[mid] == t) { return mid; } else if (a[mid] < t) { lo = mid + 1; } else { hi = mid - 1; } }
+    return -1; }
+  public static void main(String[] args) { int[] a = {2, 5, 8, 12, 16, 23, 38};
+    System.out.println(search(a, 23) + " " + search(a, 7)); } }`, '5 -1\n');
+

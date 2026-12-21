@@ -66,6 +66,30 @@ window.EXAMPLES = [
         System.out.println(factorial(10));
     }
 }` },
+  { name: 'Binary search', code:
+`public class Main {
+    static int search(int[] a, int target) {
+        int lo = 0;
+        int hi = a.length - 1;
+        while (lo <= hi) {
+            int mid = (lo + hi) / 2;
+            if (a[mid] == target) {
+                return mid;
+            } else if (a[mid] < target) {
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        int[] a = {2, 5, 8, 12, 16, 23, 38};
+        int idx = search(a, 23);
+        System.out.println("23 is at index " + idx);
+    }
+}` },
   { name: 'Bug: array out of bounds', code:
 `public class Main {
     public static void main(String[] args) {
